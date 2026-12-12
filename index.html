@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1016">
+<title>Physical AI｜多模态操作数据</title>
+<link rel="icon" type="image/svg+xml" href="mark.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Physical AI">
+<meta property="og:title" content="Physical AI｜多模态操作数据">
+<meta property="og:description" content="让人类操作经验，成为机器可学习的数据。探索七条操作记录，沿时间轴复核手物运动、肌电、力与触觉。">
+<meta property="og:image" content="https://hitcrtqxy.github.io/physical-ai-data/film-cover.jpg">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="720">
+<meta property="og:image:alt" content="Physical AI 多模态操作数据。Hoi! 公开记录中，操作者用手持夹爪开合柜门。">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="查看真实人类操作、多视角手物几何、肌电、力与触觉、机器人和仿真样本。按源时钟复核、标记和导出。">
+<link rel="stylesheet" href="lab.css"><script type="module" src="lab.mjs"></script></head>
+<body>
+<header><div class="wrap nav">
+<a class="word" href="#top"><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><path d="M0 6H29M0 17H17" stroke="currentColor" stroke-width="5"/></svg>Physical AI<span>多模态操作数据</span></a>
+<nav><a href="#catalog">样例目录</a><a href="#studio">工作区</a><a href="#contrast">独立对照</a><a href="#research">研究与验证</a></nav>
+<button class="openfilm" id="watch"><svg width="13" height="14" viewBox="0 0 13 14"><path d="M1 1V13L12 7Z" fill="currentColor"/></svg>观看演示</button>
+</div></header>
+<main id="top">
+<section class="hero wrap"><div class="pitch">
+<div class="kicker">早期技术与数据原型</div>
+<h1>让人类操作经验，<br>成为机器<br><em>可学习的数据。</em></h1>
+<p>手如何移动，物体怎样响应，夹爪何时受力？<br>从一段操作出发，沿时间轴查看支持判断的证据。</p>
+<a class="primary" href="#catalog">探索操作数据</a>
+</div>
+<figure>
+<video id="orbit" autoplay loop muted playsinline preload="metadata" poster="orbit.jpg" src="orbit.mp4" aria-label="同一帧手物空间关系，相机绕行"></video>
+<button id="still" title="在工作区查看本帧"><img src="data/hand/cover.jpg" alt="第 160 帧原始俯视图"><span>同帧观测</span></button>
+<figcaption><div><strong>双手交接白瓶</strong> <span>源帧 160 · 定格环绕</span></div>
+<small><b>HAND 关节预测</b>　<i>HO-Cap 物体参考</i></small></figcaption>
+<button id="freeze" aria-label="暂停环绕" title="暂停或继续相机环绕">Ⅱ</button>
+</figure>
+</section>
+<section id="catalog"><div class="wrap">
+<div class="sectiontitle"><div><div class="kicker">Sample catalog</div><h2>样例目录</h2></div><p id="counts"></p></div>
+<div class="switches" id="filters"></div>
+<div class="cards" id="cards" aria-live="polite"></div>
+<details id="coverage"><summary>模态覆盖矩阵 <small>仅统计本次接入字段</small></summary><div id="matrix" class="scroll"></div><p>亮格表示有数据，短横线表示本样例未提供。F/T 为力与力矩，阶段包含人工标注和派生区间。点按任意一行即可查看。</p></details>
+</div></section>
+<section id="studio" class="wrap">
+<div class="sectiontitle"><div><div class="kicker">Sample inspector</div><h2>数据工作区</h2></div><select id="choose" aria-label="选择样例"></select></div>
+<div id="loading" role="status">正在读取记录…</div>
+<div id="loaded" hidden>
+<p id="brief"></p>
+<div id="views" class="switches"></div>
+<div class="player"><div id="panel"></div><div id="media"></div></div>
+<div class="mobileactions"><button data-act="play" id="mobileplay">播放</button><output id="timeNow"></output><button data-act="pick" id="mobilepick">定位候选</button></div><div id="synced" role="status"></div><p id="hint"></p>
+<div id="err" role="status"></div>
+<div class="switches signals"><label>曲线 A<select id="cha"></select></label><label>曲线 B<select id="chb"></select></label><label>回放<select id="rate"><option>1×</option><option>0.5×</option><option>0.25×</option></select></label></div>
+<input type="range" id="position" min="0" step=".001" value="0" aria-label="样例时间">
+<div class="switches" id="steps"></div>
+<div class="info"><div><h3>选区复核</h3><div class="mobileactions"><button data-act="start">设为起点</button><button data-act="end">设为终点</button><button data-act="clear">重置</button></div><div class="edit"><label>起点 / 秒<input type="number" min="0" step="any" id="from"></label><label>终点 / 秒<input type="number" min="0" step="any" id="to"></label><button id="range">更新选区</button></div>
+<label>人工标记<input maxlength="56" id="label" placeholder="填写说明，确认后保留在样本中"></label>
+<div class="switches"><button id="confirm">确认标记</button><button id="save">导出 JSON</button><button id="read">重新载入</button></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<small>仅在本机处理。JSON 包含选区数据、样例时间与媒体引用。重新载入将与目录原记录逐项核对。</small></div>
+<div><h3>处理结果</h3><p id="calc"></p><p id="stat"></p><h3>学习接口</h3><p id="learn"></p></div></div>
+<details><summary>当前采样行与字段定义</summary><p id="axes"></p><pre id="raw"></pre></details>
+<details open><summary>时间、质量与来源</summary><p id="clock"></p><p id="limit"></p><p id="origin"></p></details>
+</div></section>
+<section id="contrast"><div class="wrap"><div class="sectiontitle"><div><div class="kicker">Task comparison</div><h2>同一扇柜门，两种操作</h2></div></div>
+<p>两段 Hoi! 记录分别由手持夹爪和裸手完成。可以独立播放、拖动或暂停，比较关闭阶段的动作。这里只关联任务和物体，未进行动作重定向或时间对齐。</p><div class="compare" id="duo"></div></div></section>
+<section id="research" class="wrap"><div class="kicker">Research notes</div><h2>已经做过什么，还要验证什么</h2>
+<div class="notes"><article><h3>已有研究</h3><p>HAND Witness 从四路 RGB 估计手部关节。本次在同帧配准了 HO-Cap 的白瓶姿态和网格。另已复核使用初始姿态的 EMG2Pose 历史跟踪实验，输出 20 个局部角度。该实验和这里的双腕整理衣物记录彼此独立。</p></article>
+<article><h3>本次实现</h3><p>保留每条记录自己的采样时钟，计算三维距离、肌电活动与受力区间。可回到观测复核，标记后导出并重载。真机样例已用 NumPy 按帧读出四路图像、状态、目标和子任务。</p></article>
+<article><h3>下一步实验</h3><p>先与使用方确定开合任务和目标夹爪，补采同本体示范。固定示范数量、模型与训练步数，比较仅用视频与加入力、触觉的策略。在未见柜门上测成功率与峰值力。这项训练尚未开展。</p></article></div>
+<details><summary>研究依据与方法边界</summary><div class="notes">
+<article><h3>手和物体的空间关系</h3><p><a href="https://irvlutd.github.io/HOCap/">HO-Cap</a> 提供多视角与物体标注。本例利用外参统一坐标，以手指到物体原点的距离观察交接。判断接触还需要表面距离或独立传感。</p></article>
+<article><h3>肌电能否补充视觉</h3><p><a href="https://github.com/facebookresearch/emg2pose">EMG2Pose</a> 研究从腕部肌电恢复手姿。<a href="https://github.com/zhenqis123/EgoEMG">EgoEMG</a> 提供视角互补的思路。本次只对 EMG-1 计算活动和惯性特征，尚未测试融合收益。</p></article>
+<article><h3>动作怎样迁移</h3><p><a href="https://umi-bridge.github.io/">UMI-Bridge</a> 研究不同示范的动作对应。本例保留手持夹具的位姿和开度，真机另存状态和命令。要迁移还需核对可达性、控制周期和标定。</p></article></div></details>
+<details id="sources"><summary>数据授权与制作说明</summary><p>原始记录归各发布者。本站及影片使用节选、静音转码、裁切、部分隐私遮挡、轨迹和曲线渲染。项目贡献包括已有手部研究和本次适配、分析与交互制作。外部作者未为本项目背书。音乐《回程》为本片原创合成。</p><div id="credits"></div><a href="source_manifest.csv" download>来源与校验表</a>　<a href="processing_evidence.json">处理证据</a>　<a download href="modality_coverage.csv">覆盖表</a></details>
+</section></main>
+<footer><div class="wrap">Physical AI 多模态操作数据　<span>研究原型 · 2026.12</span><a href="#top">回到顶部</a></div></footer>
+<dialog id="movie"><div><strong>Physical AI 多模态操作数据</strong><button id="close">关闭</button></div><video id="moviePlayer" controls playsinline preload="none" poster="film-cover.jpg"></video><div id="movieStatus" role="status"></div><p>150 秒无旁白演示 · 网页压缩版　<a href="#sources" id="attr">查看数据与配乐署名</a>　<a download href="demo.mp4">下载网页版</a></p></dialog>
+<noscript>请启用 JavaScript 以使用交互工作区。</noscript></body></html>

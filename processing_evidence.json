@@ -1,0 +1,1244 @@
+{
+  "hoi": {
+    "rows": 1800,
+    "valid": 1800,
+    "first": "945003152322",
+    "last": "962993140034",
+    "features": "取公开重力补偿后三轴向量的模，未再滤波。3.663 s 达 21.39 N。连续超过 10 N 至少 0.2 s 的候选区间为 3.273–4.363 s。",
+    "fields": [
+      {
+        "key": "fn",
+        "label": "补偿力模",
+        "unit": "N",
+        "kind": "派生",
+        "field": "L2(wrench_ext.force.xyz)"
+      },
+      {
+        "key": "tau",
+        "label": "补偿力矩模",
+        "unit": "N·m",
+        "kind": "派生",
+        "field": "L2(wrench_ext.torque.xyz)"
+      },
+      {
+        "key": "fx",
+        "label": "原始力 X",
+        "unit": "N",
+        "kind": "测量",
+        "field": "wrench.force.x"
+      },
+      {
+        "key": "fy",
+        "label": "原始力 Y",
+        "unit": "N",
+        "kind": "测量",
+        "field": "wrench.force.y"
+      },
+      {
+        "key": "fz",
+        "label": "原始力 Z",
+        "unit": "N",
+        "kind": "测量",
+        "field": "wrench.force.z"
+      },
+      {
+        "key": "tx",
+        "label": "原始力矩 X",
+        "unit": "N·m",
+        "kind": "测量",
+        "field": "wrench.torque.x"
+      },
+      {
+        "key": "ty",
+        "label": "原始力矩 Y",
+        "unit": "N·m",
+        "kind": "测量",
+        "field": "wrench.torque.y"
+      },
+      {
+        "key": "tz",
+        "label": "原始力矩 Z",
+        "unit": "N·m",
+        "kind": "测量",
+        "field": "wrench.torque.z"
+      },
+      {
+        "key": "cfx",
+        "label": "补偿力 X",
+        "unit": "N",
+        "kind": "公开参考",
+        "field": "wrench_ext.force.x"
+      },
+      {
+        "key": "cfy",
+        "label": "补偿力 Y",
+        "unit": "N",
+        "kind": "公开参考",
+        "field": "wrench_ext.force.y"
+      },
+      {
+        "key": "cfz",
+        "label": "补偿力 Z",
+        "unit": "N",
+        "kind": "公开参考",
+        "field": "wrench_ext.force.z"
+      },
+      {
+        "key": "ctx",
+        "label": "补偿力矩 X",
+        "unit": "N·m",
+        "kind": "公开参考",
+        "field": "wrench_ext.torque.x"
+      },
+      {
+        "key": "cty",
+        "label": "补偿力矩 Y",
+        "unit": "N·m",
+        "kind": "公开参考",
+        "field": "wrench_ext.torque.y"
+      },
+      {
+        "key": "ctz",
+        "label": "补偿力矩 Z",
+        "unit": "N·m",
+        "kind": "公开参考",
+        "field": "wrench_ext.torque.z"
+      }
+    ],
+    "events": [
+      {
+        "start": 0.115761671,
+        "end": 8.918365463,
+        "label": "打开",
+        "kind": "人工标注",
+        "original": "open",
+        "source": "window_0",
+        "sourceStartNs": "945115761671",
+        "sourceEndNs": "953918365463"
+      },
+      {
+        "start": 9.418513213,
+        "end": 17.220817838,
+        "label": "关闭",
+        "kind": "人工标注",
+        "original": "close",
+        "source": "window_1",
+        "sourceStartNs": "954418513213",
+        "sourceEndNs": "962220817838"
+      }
+    ],
+    "match": {
+      "method": "先按固定播放帧在源时钟取最近帧，再为每行 F/T 索引片内最近媒体时间。误差反映离散采样，不含设备同步不确定性。",
+      "rowMaxRgbMs": 38.772155,
+      "rowMaxDigitMs": 44.847886,
+      "maxFtStepMs": 21.999776
+    },
+    "candidates": [
+      {
+        "start": 3.273119842,
+        "end": 4.363101922,
+        "label": "补偿力模超过 10 N",
+        "kind": "派生"
+      }
+    ],
+    "views": [
+      {
+        "file": "main.mp4",
+        "fps": 30.0,
+        "frames": 540,
+        "verifiedFrameMean": [
+          [
+            0,
+            67.5
+          ],
+          [
+            3,
+            66.1
+          ],
+          [
+            110,
+            147.7
+          ],
+          [
+            282,
+            67.9
+          ],
+          [
+            538,
+            91.6
+          ]
+        ]
+      },
+      {
+        "file": "left.mp4",
+        "fps": 20.0,
+        "frames": 360,
+        "verifiedFrameMean": [
+          [
+            0,
+            108.5
+          ],
+          [
+            2,
+            108.0
+          ],
+          [
+            73,
+            107.7
+          ],
+          [
+            188,
+            115.1
+          ],
+          [
+            358,
+            114.5
+          ]
+        ]
+      },
+      {
+        "file": "right.mp4",
+        "fps": 20.0,
+        "frames": 360,
+        "verifiedFrameMean": [
+          [
+            0,
+            103.7
+          ],
+          [
+            2,
+            103.6
+          ],
+          [
+            73,
+            103.9
+          ],
+          [
+            188,
+            109.0
+          ],
+          [
+            358,
+            108.3
+          ]
+        ]
+      },
+      {
+        "file": "depth.mp4",
+        "fps": 30.0,
+        "frames": 540,
+        "verifiedFrameMean": [
+          [
+            0,
+            179.0
+          ],
+          [
+            3,
+            186.6
+          ],
+          [
+            109,
+            150.2
+          ],
+          [
+            282,
+            189.8
+          ],
+          [
+            538,
+            140.3
+          ]
+        ]
+      }
+    ]
+  },
+  "hand": {
+    "rows": 360,
+    "valid": 357,
+    "first": 0,
+    "last": 359,
+    "features": "将瓶体 6D 参考变换到 Right 相机坐标，计算两只食指尖到瓶体坐标原点的距离。357/360 帧双手均有估计。相对首帧，瓶体原点最高升起 157 mm，末帧净位移 555 mm。",
+    "fields": [
+      {
+        "key": "dR",
+        "label": "右食指距瓶原点",
+        "unit": "mm",
+        "kind": "派生",
+        "field": "‖right[8] − object‖ × 1000"
+      },
+      {
+        "key": "dL",
+        "label": "左食指距瓶原点",
+        "unit": "mm",
+        "kind": "派生",
+        "field": "‖left[8] − object‖ × 1000"
+      },
+      {
+        "key": "lift",
+        "label": "瓶体相对高度",
+        "unit": "mm",
+        "kind": "派生",
+        "field": "Δ Z (poses_o[1] in tag_1) × 1000"
+      },
+      {
+        "key": "move",
+        "label": "瓶体位移",
+        "unit": "mm",
+        "kind": "派生",
+        "field": "‖object(t) − object(0)‖ × 1000"
+      },
+      {
+        "key": "hands",
+        "label": "手部估计数",
+        "unit": "只",
+        "kind": "预测",
+        "field": "Witness.h.length"
+      },
+      {
+        "key": "depthValid",
+        "label": "有效深度像素",
+        "unit": "%",
+        "kind": "派生",
+        "field": "100 × fraction(depth > 0)"
+      }
+    ],
+    "events": [
+      {
+        "start": 0.0,
+        "end": 2.3333333,
+        "label": "伸手取瓶",
+        "kind": "人工标注"
+      },
+      {
+        "start": 2.3333333,
+        "end": 4.4333333,
+        "label": "提起白瓶",
+        "kind": "人工标注"
+      },
+      {
+        "start": 4.4333333,
+        "end": 6.4666667,
+        "label": "双手交接",
+        "kind": "人工标注"
+      },
+      {
+        "start": 6.4666667,
+        "end": 8.1666667,
+        "label": "移放到桌面",
+        "kind": "人工标注"
+      },
+      {
+        "start": 8.1666667,
+        "end": 9.5333333,
+        "label": "松手",
+        "kind": "人工标注"
+      },
+      {
+        "start": 9.5333333,
+        "end": 12.0,
+        "label": "转向下一件物品",
+        "kind": "人工标注"
+      }
+    ],
+    "match": null,
+    "candidates": null,
+    "views": [
+      {
+        "file": "main.mp4",
+        "fps": 30.0,
+        "frames": 360,
+        "verifiedFrameMean": [
+          [
+            0,
+            133.8
+          ],
+          [
+            70,
+            131.9
+          ],
+          [
+            133,
+            131.9
+          ],
+          [
+            160,
+            132.2
+          ],
+          [
+            194,
+            133.0
+          ],
+          [
+            245,
+            134.8
+          ],
+          [
+            286,
+            134.2
+          ],
+          [
+            358,
+            132.4
+          ]
+        ]
+      },
+      {
+        "file": "quad.mp4",
+        "fps": 30.0,
+        "frames": 360,
+        "verifiedFrameMean": [
+          [
+            0,
+            127.3
+          ],
+          [
+            70,
+            126.3
+          ],
+          [
+            133,
+            126.0
+          ],
+          [
+            160,
+            126.1
+          ],
+          [
+            194,
+            126.4
+          ],
+          [
+            245,
+            127.4
+          ],
+          [
+            286,
+            127.4
+          ],
+          [
+            358,
+            126.4
+          ]
+        ]
+      },
+      {
+        "file": "overlay.mp4",
+        "fps": 30.0,
+        "frames": 360,
+        "verifiedFrameMean": [
+          [
+            0,
+            96.3
+          ],
+          [
+            70,
+            95.7
+          ],
+          [
+            133,
+            95.4
+          ],
+          [
+            160,
+            95.5
+          ],
+          [
+            194,
+            95.8
+          ],
+          [
+            245,
+            96.6
+          ],
+          [
+            286,
+            96.5
+          ],
+          [
+            358,
+            95.9
+          ]
+        ]
+      },
+      {
+        "file": "depth.mp4",
+        "fps": 30.0,
+        "frames": 360,
+        "verifiedFrameMean": [
+          [
+            0,
+            76.9
+          ],
+          [
+            70,
+            79.3
+          ],
+          [
+            133,
+            80.3
+          ],
+          [
+            160,
+            80.0
+          ],
+          [
+            194,
+            79.6
+          ],
+          [
+            245,
+            77.9
+          ],
+          [
+            286,
+            77.9
+          ],
+          [
+            358,
+            77.8
+          ]
+        ]
+      },
+      {
+        "file": "center.mp4",
+        "fps": 30.0,
+        "frames": 360,
+        "verifiedFrameMean": [
+          [
+            0,
+            123.8
+          ],
+          [
+            70,
+            123.3
+          ],
+          [
+            133,
+            124.7
+          ],
+          [
+            160,
+            124.8
+          ],
+          [
+            194,
+            124.6
+          ],
+          [
+            245,
+            123.4
+          ],
+          [
+            286,
+            124.2
+          ],
+          [
+            358,
+            123.6
+          ]
+        ]
+      },
+      {
+        "file": "left.mp4",
+        "fps": 30.0,
+        "frames": 360,
+        "verifiedFrameMean": [
+          [
+            0,
+            128.2
+          ],
+          [
+            70,
+            127.7
+          ],
+          [
+            133,
+            123.8
+          ],
+          [
+            160,
+            124.2
+          ],
+          [
+            194,
+            124.3
+          ],
+          [
+            245,
+            124.7
+          ],
+          [
+            286,
+            124.4
+          ],
+          [
+            358,
+            124.2
+          ]
+        ]
+      },
+      {
+        "file": "extra.mp4",
+        "fps": 30.0,
+        "frames": 360,
+        "verifiedFrameMean": [
+          [
+            0,
+            123.4
+          ],
+          [
+            70,
+            122.4
+          ],
+          [
+            133,
+            123.5
+          ],
+          [
+            160,
+            123.3
+          ],
+          [
+            194,
+            123.6
+          ],
+          [
+            245,
+            126.7
+          ],
+          [
+            286,
+            127.0
+          ],
+          [
+            358,
+            125.6
+          ]
+        ]
+      }
+    ]
+  },
+  "emg": {
+    "rows": 540,
+    "valid": 540,
+    "first": "1790763252463920000",
+    "last": "1790763270430478000",
+    "features": "50 Hz 陷波和 20–450 Hz 带通后，每帧取 100 ms 窗内三通道均方根。左腕峰值 0.240，右腕 0.236 a.u.。RMS 与本侧角速度模的秩相关分别为 0.40、0.23，仅描述本段。",
+    "fields": [
+      {
+        "key": "left",
+        "label": "左腕 RMS",
+        "unit": "a.u.",
+        "kind": "派生",
+        "field": "bands/left/emg/v · 3 ch RMS"
+      },
+      {
+        "key": "right",
+        "label": "右腕 RMS",
+        "unit": "a.u.",
+        "kind": "派生",
+        "field": "bands/right/emg/v · 3 ch RMS"
+      },
+      {
+        "key": "leftGyro",
+        "label": "左腕角速度模",
+        "unit": "°/s",
+        "kind": "派生",
+        "field": "L2(bands/left/imu_h/v[3:6])"
+      },
+      {
+        "key": "leftAcc",
+        "label": "左腕加速度模",
+        "unit": "g",
+        "kind": "派生",
+        "field": "L2(bands/left/imu_h/v[0:3])"
+      },
+      {
+        "key": "left1",
+        "label": "左腕 CH1 RMS",
+        "unit": "a.u.",
+        "kind": "派生",
+        "field": "bands/left/emg/v[:,0] · RMS"
+      },
+      {
+        "key": "left2",
+        "label": "左腕 CH2 RMS",
+        "unit": "a.u.",
+        "kind": "派生",
+        "field": "bands/left/emg/v[:,1] · RMS"
+      },
+      {
+        "key": "left3",
+        "label": "左腕 CH3 RMS",
+        "unit": "a.u.",
+        "kind": "派生",
+        "field": "bands/left/emg/v[:,2] · RMS"
+      },
+      {
+        "key": "rightGyro",
+        "label": "右腕角速度模",
+        "unit": "°/s",
+        "kind": "派生",
+        "field": "L2(bands/right/imu_h/v[3:6])"
+      },
+      {
+        "key": "rightAcc",
+        "label": "右腕加速度模",
+        "unit": "g",
+        "kind": "派生",
+        "field": "L2(bands/right/imu_h/v[0:3])"
+      },
+      {
+        "key": "right1",
+        "label": "右腕 CH1 RMS",
+        "unit": "a.u.",
+        "kind": "派生",
+        "field": "bands/right/emg/v[:,0] · RMS"
+      },
+      {
+        "key": "right2",
+        "label": "右腕 CH2 RMS",
+        "unit": "a.u.",
+        "kind": "派生",
+        "field": "bands/right/emg/v[:,1] · RMS"
+      },
+      {
+        "key": "right3",
+        "label": "右腕 CH3 RMS",
+        "unit": "a.u.",
+        "kind": "派生",
+        "field": "bands/right/emg/v[:,2] · RMS"
+      }
+    ],
+    "events": [],
+    "match": null,
+    "candidates": null,
+    "views": [
+      {
+        "file": "main.mp4",
+        "fps": 30.0,
+        "frames": 540,
+        "verifiedFrameMean": [
+          [
+            0,
+            95.2
+          ],
+          [
+            330,
+            92.3
+          ],
+          [
+            538,
+            104.5
+          ]
+        ]
+      },
+      {
+        "file": "wrist.mp4",
+        "fps": 30.0,
+        "frames": 540,
+        "verifiedFrameMean": [
+          [
+            0,
+            99.4
+          ],
+          [
+            330,
+            143.7
+          ],
+          [
+            538,
+            99.2
+          ]
+        ]
+      }
+    ]
+  },
+  "umi": {
+    "rows": 1177,
+    "valid": 1177,
+    "first": 100948,
+    "last": 102124,
+    "features": "右夹具开度低于 30 mm 且持续至少 120 ms 的区间有 3 个，首段从 1.87 秒开始。右端距起点最远 328.1 mm。",
+    "fields": [
+      {
+        "key": "width",
+        "label": "右夹具开度",
+        "unit": "mm",
+        "kind": "公开参考",
+        "field": "robot0_gripper_width × 1000"
+      },
+      {
+        "key": "width1",
+        "label": "左夹具开度",
+        "unit": "mm",
+        "kind": "公开参考",
+        "field": "robot1_gripper_width × 1000"
+      },
+      {
+        "key": "distance",
+        "label": "右端距起点",
+        "unit": "mm",
+        "kind": "派生",
+        "field": "1000 × ‖pos(t) − pos(0)‖"
+      },
+      {
+        "key": "apart",
+        "label": "末端间距",
+        "unit": "mm",
+        "kind": "派生",
+        "field": "1000 × ‖pos − pos1‖"
+      },
+      {
+        "key": "angle",
+        "label": "右端相对转角",
+        "unit": "°",
+        "kind": "派生",
+        "field": "angle(R(0)ᵀ R(t))"
+      }
+    ],
+    "events": [
+      {
+        "start": 1.8685333333333336,
+        "end": 3.486816666666667,
+        "label": "右夹具开度 < 30 mm",
+        "kind": "派生"
+      },
+      {
+        "start": 9.242566666666667,
+        "end": 10.727383333333334,
+        "label": "右夹具开度 < 30 mm",
+        "kind": "派生"
+      },
+      {
+        "start": 16.583233333333336,
+        "end": 18.001316666666668,
+        "label": "右夹具开度 < 30 mm",
+        "kind": "派生"
+      }
+    ],
+    "match": null,
+    "candidates": null,
+    "views": [
+      {
+        "file": "camera0.mp4",
+        "fps": 59.94005994005994,
+        "frames": 1177,
+        "verifiedFrameMean": [
+          [
+            0,
+            110.0
+          ],
+          [
+            112,
+            111.6
+          ],
+          [
+            179,
+            117.9
+          ],
+          [
+            554,
+            118.5
+          ],
+          [
+            994,
+            120.0
+          ],
+          [
+            1173,
+            115.1
+          ]
+        ]
+      },
+      {
+        "file": "camera1.mp4",
+        "fps": 59.94005994005994,
+        "frames": 1177,
+        "verifiedFrameMean": [
+          [
+            0,
+            110.3
+          ],
+          [
+            112,
+            111.4
+          ],
+          [
+            179,
+            112.8
+          ],
+          [
+            554,
+            118.8
+          ],
+          [
+            994,
+            118.3
+          ],
+          [
+            1173,
+            114.0
+          ]
+        ]
+      }
+    ]
+  },
+  "robot": {
+    "rows": 720,
+    "valid": 720,
+    "first": 0.0,
+    "last": 23.96666717529297,
+    "features": "逐帧比较左夹指的状态和目标。11.30 秒时绝对差最大，为 0.001729。这个差值同时受执行和采样时序影响。",
+    "fields": [
+      {
+        "key": "left",
+        "label": "左夹指位置",
+        "unit": "原值",
+        "kind": "测量",
+        "field": "observation.state[6]"
+      },
+      {
+        "key": "goal",
+        "label": "左夹指目标",
+        "unit": "原值",
+        "kind": "命令",
+        "field": "action[6]"
+      },
+      {
+        "key": "right",
+        "label": "右夹指位置",
+        "unit": "原值",
+        "kind": "测量",
+        "field": "observation.state[13]"
+      },
+      {
+        "key": "rightGoal",
+        "label": "右夹指目标",
+        "unit": "原值",
+        "kind": "命令",
+        "field": "action[13]"
+      },
+      {
+        "key": "gap",
+        "label": "左夹指绝对差",
+        "unit": "原值",
+        "kind": "派生",
+        "field": "abs(action[6] - observation.state[6])"
+      }
+    ],
+    "events": [
+      {
+        "start": 1.9,
+        "end": 12.5,
+        "label": "透明玻璃烛台上架",
+        "kind": "人工标注",
+        "original": "Put the transparent glass candle holder on the shelf",
+        "sourceStart": 1.899999976158142,
+        "sourceEnd": 12.5
+      },
+      {
+        "start": 12.5,
+        "end": 24.0,
+        "label": "右上粉色烛台上架并对齐",
+        "kind": "人工标注",
+        "original": "Put the top right pink glass candle holder on the shelf aligned with the other glass candle holder",
+        "sourceStart": 12.5,
+        "sourceEnd": 27.0
+      }
+    ],
+    "match": null,
+    "candidates": null,
+    "views": [
+      {
+        "file": "high.mp4",
+        "fps": 30.0,
+        "frames": 720,
+        "verifiedFrameMean": [
+          [
+            0,
+            1.0
+          ],
+          [
+            57,
+            108.5
+          ],
+          [
+            210,
+            107.0
+          ],
+          [
+            375,
+            106.2
+          ],
+          [
+            718,
+            109.1
+          ]
+        ]
+      },
+      {
+        "file": "low.mp4",
+        "fps": 30.0,
+        "frames": 720,
+        "verifiedFrameMean": [
+          [
+            0,
+            1.0
+          ],
+          [
+            57,
+            122.6
+          ],
+          [
+            210,
+            118.1
+          ],
+          [
+            375,
+            120.7
+          ],
+          [
+            718,
+            113.2
+          ]
+        ]
+      },
+      {
+        "file": "left_wrist.mp4",
+        "fps": 30.0,
+        "frames": 720,
+        "verifiedFrameMean": [
+          [
+            0,
+            1.0
+          ],
+          [
+            57,
+            108.0
+          ],
+          [
+            210,
+            102.2
+          ],
+          [
+            375,
+            89.0
+          ],
+          [
+            718,
+            104.8
+          ]
+        ]
+      },
+      {
+        "file": "right_wrist.mp4",
+        "fps": 30.0,
+        "frames": 720,
+        "verifiedFrameMean": [
+          [
+            0,
+            90.2
+          ],
+          [
+            57,
+            89.9
+          ],
+          [
+            210,
+            88.3
+          ],
+          [
+            375,
+            91.7
+          ],
+          [
+            718,
+            107.3
+          ]
+        ]
+      }
+    ]
+  },
+  "bare": {
+    "rows": 120,
+    "valid": 108,
+    "first": "170225417000",
+    "last": "174191449000",
+    "features": "右手置信度至少 0.5、21 点完整时有效，本段 108/120 行。逐帧差分计算腕部速率，拇指与食指尖间距范围 33.8–63.4 mm。",
+    "fields": [
+      {
+        "key": "span",
+        "label": "拇指与食指间距",
+        "unit": "mm",
+        "kind": "派生",
+        "field": "L2(landmark_0 − landmark_1) × 1000"
+      },
+      {
+        "key": "speed",
+        "label": "右腕速率",
+        "unit": "m/s",
+        "kind": "派生",
+        "field": "L2(Δlandmark_5) / Δt"
+      },
+      {
+        "key": "x",
+        "label": "右腕 X",
+        "unit": "m",
+        "kind": "预测",
+        "field": "tx_right_landmark_5_world"
+      },
+      {
+        "key": "y",
+        "label": "右腕 Y",
+        "unit": "m",
+        "kind": "预测",
+        "field": "ty_right_landmark_5_world"
+      },
+      {
+        "key": "z",
+        "label": "右腕 Z",
+        "unit": "m",
+        "kind": "预测",
+        "field": "tz_right_landmark_5_world"
+      },
+      {
+        "key": "confidence",
+        "label": "跟踪置信度",
+        "unit": "1",
+        "kind": "公开参考",
+        "field": "right_tracking_confidence"
+      }
+    ],
+    "events": [
+      {
+        "start": 0,
+        "end": 4,
+        "label": "关闭 · 节选",
+        "kind": "人工标注",
+        "source": "window_0",
+        "original": "close",
+        "sourceStartNs": "169100633049",
+        "sourceEndNs": "175802640341"
+      }
+    ],
+    "match": null,
+    "candidates": null,
+    "views": [
+      {
+        "file": "main.mp4",
+        "fps": 30.0,
+        "frames": 120,
+        "verifiedFrameMean": [
+          [
+            0,
+            158.7
+          ],
+          [
+            54,
+            147.9
+          ],
+          [
+            118,
+            151.1
+          ]
+        ]
+      },
+      {
+        "file": "ego.mp4",
+        "fps": 30.0,
+        "frames": 120,
+        "verifiedFrameMean": [
+          [
+            0,
+            108.1
+          ],
+          [
+            54,
+            101.0
+          ],
+          [
+            118,
+            111.1
+          ]
+        ]
+      }
+    ]
+  },
+  "sim": {
+    "rows": 400,
+    "valid": 400,
+    "first": 0.0,
+    "last": 7.980000019073486,
+    "features": "逐帧比较右夹爪状态与同帧指令。绝对差最大为 0.609，出现在 3.70 秒。这里只比较数值，未校正动力学延迟。",
+    "fields": [
+      {
+        "key": "rs",
+        "label": "右夹爪状态",
+        "unit": "原标度",
+        "kind": "公开参考",
+        "field": "observation.state[13]"
+      },
+      {
+        "key": "rc",
+        "label": "右夹爪命令",
+        "unit": "原标度",
+        "kind": "命令",
+        "field": "action[13]"
+      },
+      {
+        "key": "ls",
+        "label": "左夹爪状态",
+        "unit": "原标度",
+        "kind": "公开参考",
+        "field": "observation.state[6]"
+      },
+      {
+        "key": "lc",
+        "label": "左夹爪命令",
+        "unit": "原标度",
+        "kind": "命令",
+        "field": "action[6]"
+      },
+      {
+        "key": "gap",
+        "label": "右夹爪绝对差",
+        "unit": "原标度",
+        "kind": "派生",
+        "field": "abs(state[13] − action[13])"
+      }
+    ],
+    "events": [
+      {
+        "start": 0,
+        "end": 8,
+        "label": "右臂拾起，交给左臂",
+        "kind": "公开标注",
+        "original": "Pick up the cube with the right arm and transfer it to the left arm."
+      }
+    ],
+    "match": null,
+    "candidates": null,
+    "views": [
+      {
+        "file": "main.mp4",
+        "fps": 50.0,
+        "frames": 400,
+        "verifiedFrameMean": [
+          [
+            0,
+            39.6
+          ],
+          [
+            270,
+            42.8
+          ],
+          [
+            397,
+            40.9
+          ]
+        ]
+      }
+    ]
+  }
+}
