@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080e13">
+<title>手势操控机械臂 · Physical AI</title>
+<link rel="icon" href="../mark.svg">
+<script>if(new URL(location.href).searchParams.get('embed')==='1')document.documentElement.className='embed'</script>
+<link rel="stylesheet" href="stage.css">
+<script type="module" src="stage.mjs"></script>
+</head>
+<body>
+<main id="root">
+<header><a href="../">← Physical AI</a><h1>用手操控虚拟机械臂</h1></header>
+<section class="frame">
+<div class="top">
+ <div class="title"><i></i><span class="standalone">把金色圆柱移到绿色圆环</span><span class="embedded">虚拟机械臂</span></div>
+ <nav aria-label="输入方式">
+ <button id="sample" aria-pressed="true">样例回放</button>
+ <button id="manual" aria-pressed="false">触控</button>
+ <button id="camera" aria-pressed="false"><svg width="18" height="16" viewBox="0 0 22 18" aria-hidden="true"><g stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" fill="none"><rect x="1" y="4" width="13" height="11" rx="2"/><path d="M14 8 21 4v11l-7-4z"/></g></svg><span id="camTitle">开启摄像头</span></button>
+ </nav>
+</div>
+<div id="note" role="alert" hidden></div>
+<div class="scene">
+ <div id="workspace">
+  <canvas id="arm" aria-label="虚拟机械臂工作台。将金色圆柱拖到绿色圆环，或点击下方控制按钮"></canvas>
+  <div class="over"><output id="label">样例回放</output><button id="angle">俯视 ↗</button></div>
+  <span id="pickup" class="tag gold">点击抓取</span>
+  <span id="goal" class="tag jade">目标</span>
+  <div id="success" hidden><b>✓ 放置完成</b><small id="score"></small></div>
+ </div>
+ <aside>
+  <div class="monitor">
+   <video id="video" muted playsinline x5-playsinline webkit-playsinline loop preload="auto" src="../data/hand/main.mp4" poster="../data/hand/cover.jpg"></video>
+   <video id="stream" muted playsinline x5-playsinline webkit-playsinline hidden></video>
+   <canvas id="screen" aria-label="输入源，触控时可拖动"></canvas>
+   <span id="inputName">HAND · 右手</span>
+  </div>
+  <div class="side">
+   <h2 id="state">手部轨迹驱动中</h2>
+   <p id="guide">点击或拖动金色圆柱，随时接管机械臂。</p>
+   <div class="line" id="clock"><button id="play" aria-label="播放或暂停样例">▶</button><input id="seek" aria-label="定位样例源帧" type="range" min="0" max="359" step="1" value="105"><output id="time">3.50 s</output></div>
+   <div class="stat"><span>末端 XYZ <small>mm</small></span><b id="xyz">—</b></div>
+   <div class="stat"><span>夹爪开度</span><b id="aperture">—</b></div>
+  </div>
+ </aside>
+</div>
+<div class="toolbar">
+ <button class="primary" id="action">抓取圆柱</button>
+ <button id="reset">↺ 重置</button>
+ <div class="spacer"></div>
+ <span id="status" role="status">可拖动圆柱，也可点按抓取和放置</span>
+ <button id="save" disabled>导出轨迹 ↓</button>
+</div>
+</section>
+<details>
+ <summary>输入来源、任务规则和隐私</summary>
+ <div class="about">
+  <p>样例取自 <a href="https://irvlutd.github.io/HOCap/" target="_blank" rel="noopener">HO-Cap</a> 人手交接视频及已有 HAND 右手三维重建，非留出评测样本。掌心位置与拇指、食指的距离映射到虚拟末端及开度。第 9、11、14 帧缺少右手观测，沿用前一帧。<a href="../control/" target="_blank" rel="noopener">逐帧复核 ↗</a></p>
+  <p>圆柱是独立的虚拟任务物体，样例仅驱动机械臂展示。实际操作使用逆运动学、抓取阈值及几何吸附，自动辅助升降和对准。未模拟力或碰撞，结果不代表真机控制能力。</p>
+  <p>开启摄像头后，浏览器从 jsDelivr 和 Google 下载 MediaPipe 手部识别组件，在本机处理画面。捏合抓取、移动手掌搬运、在目标附近张开。切换模式或离开即关闭摄像头。无法加载时可用触控。</p>
+  <p>不录制、不上传摄像头画面。完成后仅在本页内存中保留虚拟末端轨迹、开度与任务阶段，重置即可清空。CSV 中 t 为秒，XYZ 为虚拟场景毫米，Y 轴向上。<br>HO-Cap · Jikai Wang 等 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 选段、模糊与关节投影。</p>
+ </div>
+</details>
+</main>
+</body></html>

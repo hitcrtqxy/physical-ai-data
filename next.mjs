@@ -1,0 +1,374 @@
+import {mediaTime,nearest,clamp} from './core.mjs'
+import {drawArm} from './control/arm.mjs'
+import {portrait} from './portrait.mjs'
+const $=s=>document.getElementById(s),all=s=>Array.from(document.querySelectorAll(s)),val=(s,t)=>$(s).textContent=t,F=(x,n=2)=>Number(x).toFixed(n)
+const aqua='#6ff0d0',gold='#ffc480',cache={}
+const get=url=>cache[url]??=fetch(url).then(r=>{if(!r.ok)throw Error(url);return r.json()}).catch(e=>{delete cache[url];throw e})
+const sample=id=>get('data/'+id+'/sample.json')
+const cases={
+ hoi:['力与触觉',3.663142,[0,3,1,2],'拉开柜门，受力如何变化？','对照柜门画面、深度和两侧指垫。拖动时间轴，观察力和力矩怎样同时变化。','深度为着色预览。光学触觉显示形变，补偿力仍可能含有惯性分量。'],
+ hand:['手物空间',5.33334,[0,2,4,5],'双手如何交接白瓶？','同时看手指和瓶子的位置。两条曲线分别记录左右食指到瓶子参考原点的距离。','HO-Cap 物体参考位姿 × HAND 早期重建样例。到原点的距离不代表到表面的间隙。'],
+ emg:['双腕肌电',7.2,[0,1],'整理衣物，哪只手更活跃？','两条曲线显示双腕表面肌电的均方根。可以在工作区继续对照腕部惯性信号。','EMG-1 公开样例。肌电描述肌肉活动，不能直接换算成抓握力。'],
+ umi:['人类示范',8.1,[0,1],'折衣服时，两侧如何配合？','双夹具分别记录视频、位置、姿态和开度。对照两条曲线，看一侧固定时另一侧如何移动。','人手操纵夹具的示范。与机器人执行记录分开采集。'],
+ robot:['机器人执行',6.5,[0,1,2,3],'发出的指令，夹爪做到了吗？','从四个视角看双臂摆放烛台。对照左夹指位置和目标，观察执行与命令之间的差异。','FineART 公开真机示范，保留源数据的状态与动作标度。'],
+ sim:['双臂仿真',4.7,[0],'交接方块时，右爪何时打开？','在仿真中同时查看右夹爪状态与动作命令，寻找交接前后的变化。','ALOHA Sim 仿真记录，与真机数据分别展示。'],
+ bare:['徒手对照',1.74,[0,1],'同一扇柜门，换成徒手呢？','从两个视角看手腕移动和指尖间距变化。与工具关门对照，可以比较操作方式。','独立的一次徒手关门，未与工具操作逐帧配对。']
+}
+const film=$('film'),dialog=$('cinema')
+for(const b of all('[data-time]'))b.onclick=e=>{
+ e.preventDefault();stop()
+ if(!dialog.open)dialog.showModal()
+ film.currentTime=+b.dataset.time
+ film.play().catch(()=>{})
+}
+$('close').onclick=()=>dialog.close()
+dialog.onclose=()=>film.pause()
+dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}}
+function hero(d,m){
+ const draw=portrait(d.rows[160],m),can=$('model'),ctx=can.getContext('2d')
+ let yaw=-.76,tilt=.16,p=null,r=0
+ function paint(){
+  if(r)return
+  r=requestAnimationFrame(()=>{
+   r=0;can.width=Math.min(1360,Math.round(can.clientWidth*Math.min(devicePixelRatio,1.65)));can.height=can.width*928/1360
+   draw(ctx,can.width,can.height,yaw,tilt,-.14,.91)
+   can.previousElementSibling.style.visibility='hidden'
+  })
+ }
+ $('reset').onclick=()=>{yaw=-.76;tilt=.16;can.previousElementSibling.style.visibility='visible';if(r)cancelAnimationFrame(r);r=0;ctx.clearRect(0,0,can.width,can.height)}
+ can.onpointerdown=e=>{can.setPointerCapture(e.pointerId);p=[e.clientX,e.clientY,yaw,tilt]}
+ can.onpointermove=e=>{if(p){yaw=p[2]+(e.clientX-p[0])*.01;tilt=clamp(p[3]-(e.clientY-p[1])*.009,-1.4,1.4);paint()}}
+ can.onpointerup=can.onpointercancel=()=>{p=null}
+ can.onkeydown=e=>{if(e.key==='Enter')$('reset').click();else if(e.key.startsWith('Arrow')){e.preventDefault();yaw+=e.key==='ArrowLeft'?-.24:e.key==='ArrowRight'?.24:0;tilt=clamp(tilt+(e.key==='ArrowDown'?-.18:e.key==='ArrowUp'?.18:0),-1.4,1.4);paint()}}
+}
+sample('hand').then(d=>get('data/hand/bottle.json').then(m=>hero(d,m))).catch(()=>{$('reset').textContent='F160'})
+function graph(canvas,labels,max,min,lines,mark,points=[]){
+ const w=Math.max(canvas.clientWidth,1),h=canvas.clientHeight,dpr=Math.min(devicePixelRatio,2)
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
+ const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h)
+ const x0=labels?33:1,x1=w-4,y0=labels?12:4,y1=h-(labels?10:4),yy=v=>y1-(v-min)*(y1-y0)/(max-min||1),xx=t=>x0+t*(x1-x0)
+ c.font='11px monospace';c.textBaseline='middle'
+ for(let i=0;i<3;i++){
+  let y=y0+(y1-y0)*i/2
+  c.fillStyle='#25353f';c.fillRect(x0,y,x1-x0,1)
+  if(labels){c.fillStyle='#91a4b0';c.fillText(String(max-i*(max-min)/2),0,y)}
+ }
+ for(let [arr,col,weight] of lines){
+  c.beginPath();c.strokeStyle=col;c.lineWidth=weight||1.5;c.lineJoin='round';let move=true
+  for(let j=0;j<arr.length;j++){
+   let v=arr[j]
+   if(!Number.isFinite(v)){move=true;continue}
+   c[move?'moveTo':'lineTo'](xx(j/(arr.length-1)),yy(v));move=false
+  }
+  c.stroke()
+ }
+ if(mark!=null){
+  const x=xx(mark)
+  c.fillStyle='#e2f8ffad';c.fillRect(x,2,1,h-4)
+  for(let [arr,col] of lines){let v=arr[Math.round(mark*(arr.length-1))];if(Number.isFinite(v))points.push([mark,v,col])}
+ }
+ for(let [t,y,col] of points){c.fillStyle=col;c.beginPath();c.arc(xx(t),yy(y),3.5,0,Math.PI*2);c.fill();c.lineWidth=1;c.strokeStyle='#0c181d';c.stroke()}
+}
+function pick(canvas,l,fn){
+ function pos(e){const r=canvas.getBoundingClientRect();fn(clamp((e.clientX-r.left-l)/(r.width-l-4),0,1))}
+ canvas.style.touchAction='pan-y'
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pos(e)}
+ canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))pos(e)}
+}
+const tab=$('tabs'),slider=$('scrub'),play=$('play'),quick=$('quick'),speed=$('speed'),angle=$('angle')
+const spec={
+ hoi:['工具开门','力 · 触觉','person'],
+ hand:['交接白瓶','手物 3D','person'],
+ emg:['整理衣物','肌电 · 惯性','person'],
+ umi:['夹具折衣','双侧位姿','person'],
+ bare:['徒手关门','指间距','person'],
+ battery:['安装电池','精细装配','arm',4.26,'电池靠近插槽时，夹爪张开了吗？'],
+ tape:['胶带封盒','工具使用','arm',6.68,'取下胶带，哪只夹爪先松开？'],
+ towel:['撕厨房纸','柔性物体','arm',4.96,'撕纸时，两只夹爪如何分工？'],
+ fork:['餐叉摆盘','拾取放置','arm',5.66,'餐叉什么时候离开桌面？'],
+ cabinet:['双臂提锅','双臂协作','arm',4.48,'两只夹爪同步合拢了吗？'],
+ robot:['摆放烛台','四机真机','arm'],
+ sim:['交接方块','仿真','sim'],
+ mine:['我的搬运','本页生成','mine']
+}
+const phaseNames={approach:'靠近',grasp:'夹取',lift:'抬起',move:'搬运',place:'放置',done:'完成'}
+const newer=id=>spec[id][3]!=null
+const base=id=>(newer(id)?'atlasx/':'data/')+id+'/'
+const btn=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b}
+let active,request=0,playing=false,raf=0,personal=null,group='all',pointing=0
+function pressed(kind,which){all((kind==='id'?'#tabs ':kind==='n'?'#experiment ':'')+'[data-'+kind+']').forEach(b=>b.setAttribute('aria-pressed',b.dataset[kind]===String(which)))}
+function cards(){
+ quick.replaceChildren();tab.replaceChildren()
+ for(const [id,[label,note,kind]] of Object.entries(spec)){
+  if(id==='mine'&&!personal)continue
+  quick.add(new Option(label,id))
+  const b=btn('',()=>choose(id,true));b.dataset.id=id;b.dataset.category=kind
+  const text=document.createElement('span'),meta=document.createElement('small')
+  text.textContent=label;meta.textContent=note
+  if(id!=='mine'){
+   let im=document.createElement('img')
+   im.src=base(id)+'cover.jpg';im.alt='';im.loading='lazy';b.append(im)
+  }else{let icon=document.createElement('i');icon.textContent='● REC';b.append(icon)}
+  b.append(text,meta);tab.append(b)
+ }
+ quick.value=active?.d.id||'hoi'
+ document.querySelector('[data-group=mine]').hidden=!personal
+ document.querySelector('[data-group=all]').textContent=personal?'全部 13':'全部 12'
+ filter(group,false)
+}
+function filter(kind,load=true){
+ group=kind;pressed('group',kind)
+ for(const x of tab.children){x.hidden=kind!=='all'&&kind!==x.dataset.category}
+ if(load){
+  const first=tab.querySelector('button:not([hidden])')
+  if(first&&!tab.querySelector('button:not([hidden])[aria-pressed=true]'))choose(first.dataset.id)
+ }
+ tab.scrollLeft=0;pressed('id',active?.d.id||'hoi')
+}
+for(let b of all('[data-group]'))b.onclick=()=>filter(b.dataset.group)
+quick.onchange=()=>choose(quick.value,true)
+for(let b of all('[data-look]'))b.onclick=()=>choose(b.dataset.look,true)
+function stop(){
+ playing=false;cancelAnimationFrame(raf)
+ active?.vs.forEach(v=>v.pause())
+ play.textContent='▶';play.setAttribute('aria-label','播放样本')
+}
+function show(time,seek=false){
+ if(!active)return
+ let {d,vs,views,plots}=active
+ const t=clamp(time,0,d.duration),row=nearest(d,t)
+ active.t=t;slider.value=t;val('now',F(t,3)+' s')
+ if(seek)vs.forEach((v,i)=>{
+  let tm=mediaTime(d,views[i],Math.min(t,d.duration-.001))
+  if(v.readyState>=1)v.currentTime=Math.min(v.duration-.002,tm)
+ })
+ if(d.id==='mine'){
+   const i=d.rows.indexOf(row),arr=d.commands,canvas=$('echo'),ctx=canvas.getContext('2d')
+   drawArm(ctx,canvas.width,canvas.height,arr[i],arr.slice(Math.max(0,i-90),i+1),.28,.32)
+   val('phase','虚拟轨迹　/　'+phaseNames[row.phase])
+ }
+ for(let {values,channel,canvas,out,color,min,max} of plots){
+  let value=row[channel.key];out.textContent=Number.isFinite(value)?F(value,channel.unit==='mm'||channel.unit==='N'?2:3)+' '+channel.unit:'缺失'
+  graph(canvas,false,max,min,[[values,color]],t/d.duration)
+ }
+ for(let b of $('marks').children)b.setAttribute('aria-pressed',t>=+b.dataset.from&&t<+b.dataset.until)
+}
+function go(t){if(active){active.stopAt=null;stop();show(t,true)}}
+function loop(){
+ if(!playing||!active)return
+ const {d,vs,views}=active,t=d.id==='mine'?(performance.now()-pointing)*speed.value/1000:vs[0].currentTime
+ if(vs.length && (vs[0].readyState<2||vs[0].seeking)){raf=requestAnimationFrame(loop);return}
+ if(active.stopAt!=null&&t>=active.stopAt){const dest=active.stopAt;active.stopAt=null;stop();show(dest,true);return}
+ if(vs[0]?.ended||t>=d.duration){stop();show(d.duration,true);return}
+ vs.slice(1).forEach((v,i)=>{if(v.readyState>=2&&Math.abs(v.currentTime-mediaTime(d,views[i+1],t))>.09&&!v.seeking)v.currentTime=mediaTime(d,views[i+1],t)})
+ if(Math.abs(t-active.t)>.018)show(t)
+ raf=requestAnimationFrame(loop)
+}
+play.onclick=()=>{
+ if(!active)return
+ if(playing){go(active.t);return}
+ let a=active;if(a.t>=a.d.duration-.025)show(0,true)
+ playing=true;play.textContent='Ⅱ';play.setAttribute('aria-label','暂停样本')
+ pointing=performance.now()-a.t*1000/speed.value
+ Promise.all(a.vs.map(v=>v.play())).catch(err=>{if(a===active&&playing&&err.name!=='AbortError'){stop();val('limit','视频未能播放，请重试。')}})
+ loop()
+}
+speed.onchange=()=>{if(!active)return;pointing=performance.now()-active.t*1000/speed.value;active.vs.forEach(v=>v.playbackRate=+speed.value)}
+slider.oninput=()=>go(slider.valueAsNumber)
+function setVideos(){
+ stop()
+ let a=active,{d}=a,media=$('media')
+ a.vs.forEach(v=>{v.onerror=null;v.onloadedmetadata=null;v.removeAttribute('src');v.load()})
+ media.replaceChildren()
+ if(d.id==='mine'){
+  media.className='media one'
+  media.innerHTML='<div class="view"><canvas id="echo" width="896" height="580"></canvas><span id="phase"></span></div>'
+  show(a.t);return
+ }
+ const views=angle.value==='all'?a.defaultViews:[Number(angle.value)]
+ a.views=views
+ media.className='media '+({1:'one',2:'two',4:'four'})[views.length]
+ a.vs=views.map((i,j)=>{
+  let el=document.createElement('div'),v=document.createElement('video'),txt=document.createElement('span')
+  el.className='view';txt.textContent=d.views[i].label
+  v.muted=true;v.playsInline=true;v.preload='auto';v.setAttribute('aria-label',txt.textContent)
+  v.onloadedmetadata=()=>{if(a===active){v.defaultPlaybackRate=+speed.value;v.playbackRate=+speed.value;v.currentTime=mediaTime(d,i,Math.min(active.t,d.duration-.001))}}
+  v.onerror=()=>{el.classList.remove('pending');if(a===active){stop();val('limit','视频加载失败，点击样本重试。')}}
+  el.classList.add('pending')
+  v.onloadeddata=()=>el.classList.remove('pending')
+  v.defaultPlaybackRate=+speed.value;v.src=base(d.id)+d.views[i].file
+  el.append(v,txt);media.append(el);return v
+ })
+ show(a.t,true)
+}
+angle.onchange=()=>{if(active)setVideos()}
+function makePlots(){
+ const {d,index}=active,holder=$('plots')
+ holder.replaceChildren()
+ active.plots=index.map((ix,j)=>{
+  let channel=d.channels[ix],el=document.createElement('div'),title=document.createElement('div'),out=document.createElement('output'),canvas=document.createElement('canvas'),sel=document.createElement('select')
+  el.className='plot';title.className='pair';sel.setAttribute('aria-label','信号 '+(j+1))
+  d.channels.forEach((c,k)=>sel.add(new Option(c.label,k)));sel.value=ix
+  sel.onchange=()=>{const k=sel.selectedIndex;if(index[1-j]===k)index[1-j]=index[j];index[j]=k;makePlots();show(active.t)}
+  title.append(sel,out)
+  el.append(title,canvas);holder.append(el);canvas.setAttribute('aria-label',channel.label+'，点击定位')
+  const values=Array.from({length:Math.min(1200,Math.max(100,d.rows.length))},(_,k)=>nearest(d,k*d.duration/(Math.min(1200,Math.max(100,d.rows.length))-1))[channel.key])
+  const valid=d.rows.map(r=>r[channel.key]).filter(Number.isFinite),color=j?gold:aqua;out.style.color=color
+  pick(canvas,1,k=>go(k*d.duration))
+  return {channel,values,out,canvas,color,min:Math.min(...valid,0),max:Math.max(...valid,0)}
+ })
+ const [l,r]=active.plots
+ if(l.channel.unit===r.channel.unit){
+  l.min=r.min=Math.min(l.min,r.min)
+  l.max=r.max=Math.max(l.max,r.max)
+ }
+}
+function markers(d){
+ let list=$('marks');list.replaceChildren()
+ function mark(label,t,end=t+.045){
+  let b=btn(label,()=>go(t));b.dataset.from=t;b.dataset.until=end;list.append(b)
+ }
+ for(const e of d.events||[])if(d.events.length>1)mark(e.label+' · '+F(e.start,1)+'s',e.start,e.end)
+ const key={hoi:'fn',hand:'lift',bare:'speed',emg:'left',umi:'apart',mine:'y'}[d.id]||'gap'
+ let max=d.rows.reduce((a,b)=>Number.isFinite(b[key])&&(!Number.isFinite(a[key])||b[key]>a[key])?b:a)
+ const txt={fn:'力峰值',lift:'瓶身最高点',speed:'手腕最快',left:'左腕肌电峰值',apart:'夹具最远',y:'最高点',gap:d.id==='robot'?'左夹指最大差值':'右夹爪最大差值'}[key]
+ $('peak').hidden=!Number.isFinite(max[key]);val('peak',txt+' ⌖')
+ $('peak').onclick=()=>{if(newer(d.id)){active.index=[0,1];makePlots()}go(max.t)}
+ if(!list.childElementCount){
+  for(let c of d.channels.slice(0,2)){
+    let largest=d.rows.reduce((a,b)=>b[c.key]>a[c.key]?b:a)
+    mark(c.label+'峰值 · '+F(largest.t)+'s',largest.t)
+  }
+ }
+}
+async function choose(id,jump=false,start){
+ if(!spec[id]||id==='mine'&&!personal)return
+ stop()
+ const ticket=++request, ext=newer(id),mine=id==='mine', card=spec[id]
+ if(group!=='all'&&group!==card[2])filter('all',false)
+ pressed('id',id);quick.value=id
+ if(jump)$('viewer').scrollIntoView({block:'start'})
+ let d
+ $('viewer').setAttribute('aria-busy','true')
+ try{d=mine?personal:ext?await get(base(id)+'sample.json'):await sample(id)}
+ catch{if(ticket===request){val('limit','记录暂时无法加载，请点击该样本重试。');$('viewer').removeAttribute('aria-busy');pressed('id',active?.d.id);quick.value=active?.d.id||''}return}
+ if(ticket!==request)return
+ $('viewer').removeAttribute('aria-busy')
+ stop()
+ active?.vs.forEach(v=>{v.onerror=null;v.onloadedmetadata=null;v.removeAttribute('src');v.load()})
+ const [,t,views,task,story,limit]=mine?['',0,[],'你是怎样搬起圆柱的？','点下方的动作阶段，或拖动曲线，看看夹爪是在上升前还是上升后闭合的。','本次虚拟操作仅保存在当前页面，重置或刷新即清除。未记录相机画面。']:ext?['',card[3],[0],card[4],d.summary,d.limit]:cases[id]
+ val('source',mine?'本次操作':d.source+(ext?' · 50 Hz':''))
+ val('task',task);val('story',story);val('limit',limit+(ext?' 原片起点 '+d.rows[0].src+' 秒。':''))
+ angle.replaceChildren()
+ if(views.length>1)angle.add(new Option('多画面联动','all'))
+ d.views.forEach((v,i)=>angle.add(new Option(v.label,i)))
+ angle.hidden=d.views.length<2
+ $('inspect').hidden=mine;$('inspect').href=ext?'#credit':'workbench.html?sample='+id+(id==='hoi'?'&clip=force':'')+'#studio'
+ val('inspect',ext?'来源与许可 ↓':'工作区复核 ↗')
+ active={d,t:start??t,vs:[],views,defaultViews:views,plots:[],index:['cabinet','tape','towel'].includes(id)?[0,2]:[0,1]}
+ slider.max=d.duration;val('duration',F(d.duration,mine?3:2)+' s');markers(d);makePlots();setVideos()
+}
+$('csv').onclick=()=>{
+ if(!active)return
+ let {d}=active
+ let keys=d.id==='mine'?['x','y','z','grip','phase']:d.channels.map(c=>c.key)
+ let first=d.id==='mine'?['t_s','x_mm','y_mm','z_mm','grip_01','phase']:['t_s',...d.channels.map(c=>c.label+' ('+c.unit+')')]
+ let vals=d.rows.map(r=>[r.t,...keys.map(k=>r[k]??'')])
+ if(newer(d.id)){
+  first.push('source_frame','source_t_s',...['state','action'].flatMap(n=>Array.from({length:14},(_,k)=>n+'_'+k)))
+  vals.forEach((vs,i)=>vs.push(d.rows[i].frame,d.rows[i].src,...d.rows[i].state,...d.rows[i].action))
+ }
+ const csv=[first,...vals].map(row=>row.join(',')).join('\r\n')+'\r\n'
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}))
+ a.download='physical-ai-'+d.id+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+const station=$('station')
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==station.contentWindow)return
+ let {type,height,rows}=e.data||{}
+ if(type==='gesture-height'&&Number.isFinite(height))station.style.height=clamp(height,265,1800)+'px'
+ if(type==='gesture-clear'&&personal){
+  personal=null;$('result').hidden=true;group='all';cards()
+  if(active?.d.id==='mine')choose('hoi')
+ }
+ if(type!=='gesture-complete'||!Array.isArray(rows)||rows.length<2||!rows.every(r=>[r.t,r.x,r.y,r.z,r.grip].every(Number.isFinite)&&Object.hasOwn(phaseNames,r.phase)))return
+ const events=[],duration=rows.at(-1).t
+ for(const r of rows)if(events.at(-1)?.label!==phaseNames[r.phase]){
+  if(events.length)events.at(-1).end=r.t
+  events.push({label:phaseNames[r.phase],start:r.t,end:duration+.01})
+ }
+ const commands=rows.map(r=>({x:(r.x+90)/420,y:(r.y-56)/287,z:(r.z+130)/300,grip:r.grip}))
+ const channels=[['y','末端高度','mm'],['grip','夹爪开度','0–1'],['x','水平位置 X','mm'],['z','纵深位置 Z','mm']].map(([key,label,unit])=>({key,label,unit}))
+ personal={id:'mine',duration,views:[],channels,events,commands,rows}
+ val('summary',F(duration)+' 秒 · '+rows.length+' 个采样点 · '+events.length+' 个动作阶段。重置或刷新后清除。')
+ $('result').hidden=false;cards()
+ if(active?.d.id==='mine')choose('mine')
+})
+$('seeMine').onclick=()=>choose('mine',true)
+station.src=station.dataset.src
+cards();choose('hoi')
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)go(active.t)})
+import('./observe/study.mjs').then(m=>m.mount($('viewStudy'))).catch(()=>val('viewStudy','视角实验暂时无法载入，请刷新重试。'))
+
+function interp(x,X,Y){
+ if(x<=X[0])return Y[0];if(x>=X.at(-1))return Y.at(-1)
+ let a=0,b=X.length-1
+ while(b-a>1){let m=(a+b)>>1;if(X[m]<=x)a=m;else b=m}
+ return Y[a]+(Y[b]-Y[a])*(x-X[a])/(X[b]-X[a])
+}
+let n=16,archive,offset=1.2
+const mean=v=>v.reduce((a,b)=>a+b,0)/v.length
+function experiment(){
+ if(!archive)return
+ const rows=archive.rows.filter(x=>x.t>=offset&&x.t<offset+6),t=rows.map(x=>x.t),f=rows.map(x=>x.fn)
+ const diff=t.map(s=>Math.abs(interp(s+.06,t,f)-interp(s-.06,t,f))),sm=diff.map((v,i)=>(diff.slice(Math.max(0,i-5),i+6).reduce((a,b)=>a+b,0)/11)**2),floor=mean(sm)*.08
+ let sum=0,prob=sm.map(k=>{sum+=k+floor;return sum-(k+floor)/2});prob=prob.map(p=>p/sum)
+ function test(adapt){
+  const X=Array.from({length:n},(_,i)=>adapt?interp((i+.5)/n,prob,t):offset+6*(i+.5)/n)
+  const Y=X.map(s=>interp(s,t,f)),estimate=t.map(s=>interp(s,X,Y))
+  const err=mean(f.map((x,i)=>Math.abs(x-estimate[i]))),pk=Math.max(...Y),col=adapt?aqua:gold
+  graph($(adapt?'adaptive':'uniform'),true,Math.ceil(Math.max(...f)/4)*4,0,[[f,'#8297a3',1.5],[estimate,col,2]],null,X.map((x,i)=>[(x-offset)/6,Y[i],col]))
+  val(adapt?'metricsB':'metricsA','峰值 '+F(pk)+' N　 ·　平均绝对误差 '+F(err)+' N')
+  return {err,pk}
+ }
+ const a=test(false),b=test(true)
+ const peakWinner=a.pk>b.pk?'均匀取样':'加密取样',avgWinner=a.err<b.err?'均匀取样':'加密取样'
+ val('verdict','原曲线峰值 '+F(Math.max(...f))+' N。取 '+n+' 个点时，'+peakWinner+'更接近峰值，'+(peakWinner===avgWinner?'整段误差也更小。':avgWinner+'的整段误差更小。'))
+ val('num',n);pressed('n',n)
+}
+sample('hoi').then(d=>{archive=d;experiment()})
+for(let b of all('[data-n]'))b.onclick=()=>{n=+b.dataset.n;experiment()}
+let rs;window.addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(active)show(active.t);experiment()},90)})
+
+for(let b of all('[data-w]'))b.onclick=()=>{offset=+b.dataset.w;pressed('w',offset);experiment()}
+$('forceJump').onclick=()=>{if(archive)choose('hoi',true,archive.rows.filter(x=>x.t>=offset&&x.t<offset+6).reduce((a,b)=>a.fn>b.fn?a:b).t)}
+const panels=[]
+function paintStrips(){
+ for(const {canvas,values,i} of panels){
+  graph(canvas,false,values[i]*1.15,0,[[values,'#74dcca',1.6]],null,[[i/(values.length-1),values[i],gold]])
+ }
+}
+function loadStrips(){
+ for(const id of Object.keys(spec).filter(newer)){
+  const button=btn('',null),row=document.createElement('span'),stamp=document.createElement('small'),canvas=document.createElement('canvas')
+  row.textContent=spec[id][0];stamp.textContent='…';row.append(stamp);button.append(row,canvas);$('strips').append(button)
+  const fill=()=>get(base(id)+'sample.json').then(d=>{
+   const values=d.rows.map(r=>Math.abs(r.rs-r.rc)),i=values.indexOf(Math.max(...values)),t=d.rows[i].t
+   stamp.textContent=F(t)+' s'
+   panels.push({canvas,values,i});paintStrips()
+   button.setAttribute('aria-label',spec[id][0]+'，慢放右夹爪差值峰值附近，'+F(t)+' 秒')
+   button.onclick=async()=>{
+     await choose(id,true,Math.max(0,t-.5))
+     if(active?.d.id!==id)return
+     speed.value='.25';speed.onchange();active.index=[0,1];makePlots();show(active.t,true)
+     active.stopAt=Math.min(t+.5,d.duration);play.click()
+   }
+  }).catch(()=>{stamp.textContent='重试';button.onclick=fill})
+  fill()
+ }
+}
+if(window.IntersectionObserver){
+ const observe=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){observe.disconnect();loadStrips()}},{rootMargin:'550px'})
+ observe.observe($('gaps'))
+}else loadStrips()
+window.addEventListener('resize',paintStrips)
