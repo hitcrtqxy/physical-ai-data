@@ -5,21 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Physical AI · 多模态操作数据｜秦星宇</title>
 <meta name="theme-color" content="#080e13">
-<meta name="description" content="一段操作，多个视角。对照三维手部、肌电、力与触觉、机器人动作，复核一段真实操作，试用手势控制虚拟机械臂。">
+<meta name="description" content="一段操作，多个视角。对照三维手部、肌电、力与触觉、机器人动作，复核一段真实操作，用双手操纵虚拟物体。">
 <meta property="og:title" content="Physical AI · 多模态操作数据">
-<meta property="og:description" content="从人手动作到机器人执行。一部 150 秒影片，12 段操作记录。拖起一个圆柱，生成你自己的虚拟操作样本。">
-<meta property="og:image" content="https://hitcrtqxy.github.io/physical-ai-data/motion.jpg">
+<meta property="og:description" content="从人手动作到机器人执行。一部 150 秒影片，12 段操作记录。逐帧核对双手交接，让双掌牵动粒子，挑战双手精密装配。">
+<meta property="og:image" content="https://hitcrtqxy.github.io/physical-ai-data/story.jpg">
 <link rel="icon" href="mark.svg">
-<link rel="preload" as="image" href="points.webp">
+<link rel="preload" as="image" href="hands.webp">
 <link rel="stylesheet" href="edition.css">
 <link rel="stylesheet" href="observe/study.css">
 <link rel="stylesheet" href="next.css">
+<link rel="stylesheet" href="story.css">
 <script>if(['#catalog','#contrast','#studio','#research','#sources'].includes(location.hash)||new URLSearchParams(location.search).has('sample'))location.replace('workbench.html'+location.search+location.hash)</script>
-<script type="module" src="next.mjs"></script>
+<script type="module" src="story.mjs"></script>
 </head>
 <body>
 <header><div class="wrap bar"><a href="#top" class="brand"><svg viewBox="0 0 30 26" width="30" height="26" aria-hidden="true"><path d="M0 6H29M0 17H17" fill="none" stroke="currentColor" stroke-width="5"/></svg> Physical AI</a>
-<nav><a href="#grip">控制机械臂</a><a href="#records">操作样本</a><a href="#hand">手部重建</a><a href="#experiment">采样实验</a><a href="#notes">研究笔记</a></nav>
+<nav><a href="#records">操作样本</a><a href="#grip">虚实交互</a><a href="#hand">手部重建</a><a href="#experiment">采样实验</a><a href="#notes">研究笔记</a></nav>
 <a href="workbench.html#studio" class="bench">数据工作区 <span>↗</span></a></div></header>
 <main id="top">
 <section class="hero">
@@ -28,27 +29,20 @@
 <div class="eyebrow"><i></i> PHYSICAL AI　 /　 OPERATION DATA</div>
 <h1>多模态操作数据</h1>
 <p>手怎样移动，接触时用了多大力，夹爪有没有跟上指令？把同一次操作的画面、信号和动作对齐，帮助机器人研发者定位、复核和导出关键片段。</p>
-<div class="actions"><a class="btn mainbtn" href="#grip">亲手控制机械臂 <span>↓</span></a><a class="btn ghost" href="tour.mp4" data-time="0"><svg width="13" height="15" viewBox="0 0 13 15" aria-hidden="true"><path d="M1 1 V14 L12 7.5 Z" fill="currentColor"/></svg>观看影片 <small>02:30</small></a></div>
-<a class="jumper" href="#records">浏览 12 条操作记录 <span>→</span></a>
+<div class="actions"><a class="btn mainbtn" href="#records">浏览操作样本 <span>↓</span></a><a class="btn ghost" href="story.mp4" data-time="0"><svg width="13" height="15" viewBox="0 0 13 15" aria-hidden="true"><path d="M1 1 V14 L12 7.5 Z" fill="currentColor"/></svg>观看影片 <small>02:30</small></a></div>
+<a class="jumper" href="#grip">用双手控制虚拟世界 <span>→</span></a>
 </div>
 <figure class="point">
-<div class="visual"><img src="points.webp" alt="从四视角白瓶交接记录绘制的左右手关节和瓶身网格" width="1360" height="928"><canvas id="model" tabindex="0" aria-label="拖动或用方向键旋转手物视角，回车复位"></canvas></div>
-<figcaption><button id="reset" title="点击还原视角">⟲　拖动旋转</button><a href="workbench.html?sample=hand#studio">HO-Cap × HAND　·　交接白瓶　↗</a></figcaption>
+<div class="visual"><img src="hands.webp" alt="从四视角白瓶交接记录绘制的左右手关节和瓶身网格" width="1360" height="928"><canvas id="model" tabindex="0" aria-label="拖动或用方向键旋转手物视角，回车复位"></canvas></div>
+<figcaption><button id="reset" title="点击还原视角">⟲　拖动旋转</button><a href="#bottle">HO-Cap × HAND　·　白瓶交接 F160　↓</a></figcaption>
 </figure></div>
 </section>
-<section id="grip" class="wrap block first">
-<div class="heading"><div><div class="kicker">01　 /　 VIRTUAL CONTROL</div><h2>把金色圆柱搬进绿环</h2></div><a class="expand" href="gestures/">全屏体验 ↗</a></div>
-<p class="intro">用鼠标或手指直接拖动，也可以开启摄像头，用手势控制夹爪。完成一次搬运，就能回看自己的动作数据。</p>
-<iframe id="station" title="手势控制虚拟机械臂" data-src="gestures/?embed=1" allow="camera"></iframe>
-<div id="result" hidden><div><strong>你的操作样本已生成</strong><p id="summary"></p></div><button id="seeMine" class="btn mainbtn">回看我的这次操作 ↓</button></div>
-<div class="smallprint"><span>摄像头模式在本机运行 MediaPipe。手部重建回放来自另一段四机录像。机械臂为虚拟演示，抓取按位置和开度判定。</span><a href="control/">原版控制台 ↗</a></div>
-</section>
 <section id="records" class="band"><div class="wrap block">
-<div class="heading"><div><div class="kicker">02　 /　 SAMPLE EXPLORER</div><h2>从人的示范，到机器人的执行</h2></div><p>12 条记录 · 27 个视频视图 · 7,567 行数据<br>各条独立计时，画面与信号在同一条记录内对齐。</p></div>
-<div id="filters"><div role="group" aria-label="样本类别"><button data-group="all" aria-pressed="true">全部 12</button><button data-group="person">人手与工具 5</button><button data-group="arm">真机 6</button><button data-group="sim">仿真 1</button><button data-group="mine" hidden>我的操作</button></div><select id="quick" aria-label="快速跳转到操作记录"></select></div>
-<div class="shelf" id="tabs" role="group" aria-label="选择操作样本"></div>
+<div class="heading"><div><div class="kicker">01　 /　 SAMPLE EXPLORER</div><h2>从人的示范，到机器人的执行</h2></div><p>12 条记录 · 27 个视频视图 · 7,567 行数据<br>各条独立计时，画面与信号在同一条记录内对齐。</p></div>
+<div class="tabs" id="tabs" role="group" aria-label="按模态和操作类型选择"></div>
+<div id="arms" hidden role="group" aria-label="选择真机任务"></div>
 <div class="deck" id="viewer">
-<div class="toolbar"><a href="#records">↑ 切换样本</a><div><select id="angle" aria-label="切换观察视角"></select><select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1.0×</option><option value="2">2.0×</option></select></div></div>
+<div class="toolbar"><span id="modality"></span><div><select id="angle" aria-label="切换观察视角"></select><select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1.0×</option><option value="2">2.0×</option></select></div></div>
 <div class="media" id="media"></div>
 <div class="signals">
 <div class="pair"><strong id="source"></strong><button class="link" id="peak">定位力峰值 ⌖</button></div>
@@ -59,22 +53,33 @@
 <div class="marks" id="marks"></div>
 <div class="deckbase"><span id="limit"></span><div class="exports"><button id="csv">导出信号 CSV ↓</button><a id="inspect" href="workbench.html?sample=hoi&amp;clip=force#studio">工作区复核 ↗</a></div></div>
 </div>
-<div id="gaps">
+<div id="gaps" hidden>
 <h3>夹爪状态和指令，什么时候相差最大？</h3>
-<p>下图标出每段真机记录中，右夹爪指令与状态相差最大的时刻。点一条曲线，回到对应画面，以四分之一速看前后半秒。</p>
+<p>下图标出五段 ALOHA 记录中，右夹爪指令与状态相差最大的时刻。点一条曲线，回到对应画面，以四分之一速看前后半秒。</p>
 <div class="strips" id="strips"></div>
 <p class="fine">纵轴为原标度下的绝对差，各图独立缩放。控制延迟也会产生差值，不能用它判断接触力或给不同机器人排名。</p>
 </div>
 <div class="download"><div><b>动手复核这 0.97 秒</b><p>打开工作区，核对开门第 3.35 至 4.32 秒的画面和双侧触觉，修订片段、添加标记，导出 97 行记录再重新载入。</p></div><a class="btn ghost" href="workbench.html?sample=hoi&amp;clip=force#studio">复核开门片段 ↗</a></div>
-<details id="credit"><summary>新增真机记录 · 来源、处理与许可</summary>
-<p>ALOHA 与 Mobile ALOHA 研究团队采集，LeRobot 提供公开数据版本。本站从首条示范中选取单视角画面，重新编码并裁取对应时间段，整理双臂状态、动作和夹爪差值。具体来源时刻见各条记录。数据保留原标度，命令与状态的差值还可能来自控制延迟和机构特性。</p>
+<details id="credit"><summary>数据来源、处理与许可</summary>
+<p>交接白瓶片段使用 HO-Cap（Jikai Wang 等，CC BY 4.0）的四路同步视频与物体参考位姿，叠加 HAND 的双手预测。其余原始记录的署名和许可见下方链接。</p><p>五段新增真机示范由 ALOHA 与 Mobile ALOHA 研究团队采集，LeRobot 提供公开数据版本。本站从首条示范中选取单视角画面，重新编码并裁取对应时间段，整理双臂状态、动作和夹爪差值。具体来源时刻见各条记录。数据保留原标度，命令与状态的差值还可能来自控制延迟和机构特性。</p>
 <p class="origins"><a href="https://huggingface.co/datasets/lerobot/aloha_static_battery">遥控器电池 ↗</a><a href="https://huggingface.co/datasets/lerobot/aloha_static_tape">胶带 ↗</a><a href="https://huggingface.co/datasets/lerobot/aloha_static_towel">厨房纸 ↗</a><a href="https://huggingface.co/datasets/lerobot/aloha_static_fork_pick_up">餐叉 ↗</a><a href="https://huggingface.co/datasets/lerobot/aloha_mobile_cabinet">橱柜 ↗</a><a href="credits/apache.txt">Apache 2.0 许可 ↗</a><a href="workbench.html#sources">原七条记录与许可 ↗</a></p></details>
 </div></section>
+<section class="wrap block" id="grip">
+<div class="heading"><div><div class="kicker">02　 /　 INTERACTION LAB</div><h2>当双手进入虚拟世界</h2></div><a id="expand" class="expand" href="mirror/">独立打开 ↗</a></div>
+<div class="labs" role="group" aria-label="切换交互体验">
+<button data-lab="mirror" aria-pressed="true"><img src="duet.webp" alt=""><span><b>双手重放</b><small>转动视角，核对交接</small></span></button>
+<button data-lab="fieldlab" aria-pressed="false"><img src="nebula.webp" alt=""><span><b>引力工坊</b><small>用双掌牵引星云</small></span></button>
+<button data-lab="fitlab" aria-pressed="false"><img src="joint.webp" alt=""><span><b>双手装配</b><small>对准、旋转、插合</small></span></button>
+</div>
+<div class="guide"><p id="guide" aria-live="polite">播放交接，拖动右侧模型，从另一个角度看手指怎样绕过瓶身。</p><button class="link" id="carry">用这帧驱动星云 →</button></div>
+<div id="mount"></div>
+<div class="smallprint"><span>四机重建使用离线录像。摄像头体验可选，由浏览器在本机识别双手。虚拟反馈由程序计算，未连接实机。</span><a href="control/replay.html" id="armLink">同帧控制机械臂 ↗</a></div>
+</section>
 <section class="wrap block" id="hand">
-<div class="heading"><div><div class="kicker">03　 /　 HAND RECONSTRUCTION</div><h2>手被遮住了，再看哪个视角？</h2></div><a class="expand" data-time="10" href="tour.mp4">▶　观看重建片段</a></div>
+<div class="heading"><div><div class="kicker">03　 /　 HAND RECONSTRUCTION</div><h2>手被遮住了，再看哪个视角？</h2></div><a class="expand" data-time="10" href="story.mp4">▶　观看重建片段</a></div>
 <p class="intro">在 HAND 项目中，我参与用四路同步 RGB 画面重建双手。先在不同画面中找到同一只手，再结合相机几何和手部模型，恢复每只手的 21 个三维关节和表面网格。下一步，我们想在可用相机数量不同时，判断哪些新观测能补足遮挡、修正估计。</p>
 <div class="numbers"><div><b>7.51–7.55 <small>mm</small></b><span>平均关节位置误差</span></div><div><b>7.64–7.68 <small>mm</small></b><span>平均网格顶点误差</span></div><div><b>98.47–98.64<small>%</small></b><span>目标手次匹配率</span></div></div>
-<p class="fine">HO-Cap 两位预留参与者的 4 段录像，重复回放两轮。两项误差均在世界坐标系中计算，仅计匹配成功的手次。</p>
+<p class="fine">独立评测使用 HO-Cap 两位预留参与者的 4 段录像，重复回放两轮，不含白瓶示例。两项误差均在世界坐标系中计算，仅计匹配成功的手次。</p>
 <details class="report"><summary>两轮完整结果与未匹配片段</summary>
 <div class="tabwrap"><table><thead><tr><th>回放</th><th>关节误差</th><th>网格误差</th><th>腕相对网格误差</th><th>指尖封顶损失</th><th>匹配 / 目标手次</th></tr></thead><tbody>
 <tr><td>第一轮</td><td>7.55</td><td>7.68</td><td>7.66</td><td>10.24</td><td>6,184 / 6,269</td></tr>
@@ -101,11 +106,11 @@
 <article><a target="_blank" rel="noopener" href="https://www.pi.website/blog/pi1"><small>12.16</small><b>Physical Intelligence · π₁ ↗</b><p>研究动作与多模态输入的联合学习。回到机器人记录，必须把下发的命令和实际达到的状态分开保存。</p></a><button data-look="battery">核对夹爪命令 ↑</button></article>
 <article><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2612.35608"><small>12.21</small><b>PB-HOI ↗</b><p>把几何和受力放在一起检验物理一致性。图像里的两只手指靠近了物体，是否真的产生了力？</p></a><button data-look="bare">看徒手关门 ↑</button></article>
 </div></section>
-<section class="wrap end"><div><div class="kicker">PROJECT　 /　 秦星宇</div><h2>让机器人从真实操作中学习。</h2><p>我是秦星宇，哈尔滨工业大学智能科学与技术硕士生。从机器人视觉、肌电解码到多视角手部重建，我一直想弄清楚，人手完成一次操作时，哪些信息真正值得交给机器人？</p><p>我把参与的科研工作和公开样例整理成了这个原型。下一步，我想找正在训练抓取或开门策略的团队，在相同训练预算下，比较两种采样方式对任务成功率的影响。目前还没有机器人训练结果。</p></div><a data-time="0" href="tour.mp4" class="poster"><img src="motion.jpg" width="1280" height="720" alt="播放多模态操作数据影片"><span>▶</span></a></section>
+<section class="wrap end"><div><div class="kicker">PROJECT　 /　 秦星宇</div><h2>让机器人从真实操作中学习。</h2><p>我是秦星宇，哈尔滨工业大学智能科学与技术硕士生。从机器人视觉、肌电解码到多视角手部重建，我一直想弄清楚，人手完成一次操作时，哪些信息真正值得交给机器人？</p><p>我把参与的科研工作和公开样例整理成了这个原型。下一步，我想找正在训练抓取或开门策略的团队，在相同训练预算下，比较两种采样方式对任务成功率的影响。目前还没有机器人训练结果。</p></div><a data-time="0" href="story.mp4" class="poster"><img src="story.jpg" width="1280" height="720" alt="播放多模态操作数据影片"><span>▶</span></a></section>
 </main>
-<footer class="wrap"><b>Physical AI</b><a href="demo.mp4">原版影片</a><a href="workbench.html#catalog">原版工作区</a><a href="workbench.html#sources">原数据许可</a><a href="#credit">新增数据许可</a><a href="#top">回到顶部 ↑</a></footer>
+<footer class="wrap"><b>Physical AI</b><a href="demo.mp4">原版影片</a><a href="archive.html">上版主页</a><a href="control/">原版机械臂</a><a href="workbench.html#catalog">原版工作区</a><a href="workbench.html#sources">原数据许可</a><a href="#credit">新增数据许可</a><a href="#top">回到顶部 ↑</a></footer>
 <dialog id="cinema"><div class="pair"><strong>多模态操作数据</strong><button id="close" aria-label="关闭影片">×</button></div>
-<video controls playsinline preload="none" id="film" poster="motion.jpg" src="tour.mp4"></video>
-<div id="chapters"><button data-time="0">00:00　开门</button><button data-time="10">00:10　手部重建</button><button data-time="23.5">00:23　虚拟控制</button><button data-time="32.5">00:32　肌电</button><button data-time="50.5">00:50　力与触觉</button><button data-time="72.5">01:12　机器人</button><button data-time="100.5">01:40　真机与复核</button><button data-time="130.5">02:10　采样</button></div><a class="backup" href="tour.mp4">单独打开影片 ↗</a>
+<video controls playsinline preload="none" id="film" poster="story.jpg" src="story.mp4"></video>
+<div id="chapters"><button data-time="0">00:00　开门</button><button data-time="10">00:10　手部重建</button><button data-time="23.5">00:23　双手重放</button><button data-time="32.5">00:32　肌电</button><button data-time="50.5">00:50　力与触觉</button><button data-time="72.5">01:12　机器人</button><button data-time="100.5">01:40　真机与复核</button><button data-time="130.5">02:10　采样</button></div><div class="watch"><button id="fromFilm">进入双手重放 →</button><a class="backup" href="story.mp4">单独打开影片 ↗</a></div>
 </dialog>
 </body></html>
