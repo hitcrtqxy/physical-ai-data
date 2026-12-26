@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>手势遥操作 · Physical AI 多模态操作数据</title>
+<meta name="description" content="用真实手部轨迹驱动虚拟机械臂。回放三维手部重建，或使用本机摄像头操控。">
+<meta name="theme-color" content="#090e13">
+<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="console.css">
+<script type="module" src="live.mjs"></script>
+</head>
+<body>
+<header><a href="../" class="home"><svg viewBox="0 0 30 26" width="27" height="23" aria-hidden="true"><path d="M0 6H29M0 17H17" fill="none" stroke="currentColor" stroke-width="5"/></svg> Physical AI</a><a href="../">← 返回主页</a></header>
+<main>
+<section class="top">
+ <div><h1>用手控制虚拟机械臂</h1><p id="guide">移动手掌控制末端位置，改变拇指与食指间距控制夹爪开合。</p></div>
+ <nav aria-label="选择输入"><button id="replay" aria-pressed="true">手部回放</button><button id="webcam" aria-pressed="false">开启摄像头</button><button id="pointer" aria-pressed="false">触控</button></nav>
+</section>
+<div id="report" hidden role="alert"></div>
+<section class="console">
+<div class="stage">
+ <article class="feed">
+  <div class="topline"><b id="feedtitle">手部输入</b><span id="source">HAND · 右手</span></div>
+  <div class="screen">
+   <video id="record" muted loop playsinline x5-playsinline webkit-playsinline preload="auto" poster="../data/hand/cover.jpg" src="../data/hand/main.mp4"></video>
+   <video id="live" hidden muted playsinline x5-playsinline webkit-playsinline></video>
+   <canvas id="sourceCanvas" aria-label="手部关节与轨迹，触控时可在此拖动"></canvas>
+   <small id="capture" hidden>本机识别</small>
+   <div id="touchHelp" hidden>在这里拖动</div>
+  </div>
+  <div class="stats"><span id="feedmsg">正在载入手部轨迹…</span><b id="phase">—</b></div>
+ </article>
+ <article class="arm">
+  <div class="topline"><b>虚拟机械臂</b><button id="reset">复位视角 ↺</button></div>
+  <div class="screen"><canvas id="arm" aria-label="以手势驱动的三维机械臂，可拖动旋转观察"></canvas><small>拖动旋转</small></div>
+  <div class="stats"><span id="xyz">末端位置</span><b id="grip">夹爪开度</b></div>
+ </article>
+</div>
+<section class="bar" id="tools">
+ <button id="play" type="button" aria-label="播放或暂停">▶ 播放</button>
+ <output id="time">0.00 s</output>
+ <input type="range" min="0" max="359" value="0" step="1" aria-label="逐帧回放" id="seek">
+ <output id="frame">F000</output><button id="rate">1×</button>
+</section>
+<div class="bar" id="touch" hidden>
+ <label>前后位置 <input type="range" min="0" max="100" value="48" id="depth"></label>
+ <label>夹爪开度 <input type="range" min="0" max="100" value="75" id="fingers"></label>
+</div>
+<div class="bar" id="cameraTools" hidden><button id="stop">关闭摄像头</button><span id="status" role="status">准备本机识别</span></div>
+</section>
+<section class="foot"><p id="info">真实手部关节经位置映射和逆运动学驱动机械臂，画面显示虚拟运动，不连接实机。</p>
+<div class="actions"><button hidden id="download">导出回放轨迹 ↓</button><a href="../workbench.html?sample=hand#studio">复核原始数据 ↗</a></div></section>
+<details><summary>输入来源、运动映射与隐私说明</summary>
+<div class="notes">
+<p id="credit">回放采用 HO-Cap 同步视频与 HAND Witness 右手三维关节预测。第 9、11、14 帧缺少右手数据，机械臂保持上一帧位置。左右按拟合模板标记。</p>
+<p>右机光学系下，腕与四个掌指关节的平均位置经平移、缩放与限幅，映射到虚拟工作区。拇指尖与食指尖的三维距离线性控制夹爪开度。解析逆运动学求解关节，夹爪轴保持竖直。未模拟物体接触和力学，运动效果不代表真实机器人的可行性或精度。</p>
+<p>CSV 只含上述 360 帧回放轨迹。手掌中心与指间距以 Right 相机坐标计算，虚拟末端、肘部及腕部位置采用虚拟场景坐标（Y 轴向上），长度单位为毫米。夹爪开度 0–1。缺失帧标为 hold，原观测字段留空，虚拟臂沿用上一帧指令。</p>
+<p>摄像头模式使用独立的 <a href="https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js">MediaPipe Hand Landmarker</a>。单目输入由掌心图像位置、掌宽及相对指间距驱动，不具备多相机标定提供的绝对尺度。切换模式、离开或隐藏页面都会结束采集。</p>
+<p>点击「开启摄像头」后才会申请相机权限并从 jsDelivr 和 Google 下载识别组件与模型。画面在本机处理，网页不录制、不上传。若浏览器不支持或无法载入模型，可切换触控模式。</p>
+</div></details>
+<footer><a href="https://irvlutd.github.io/HOCap/">HO-Cap</a> · Jikai Wang, Qifan Zhang, Yu-Wei Chao, Bowen Wen, Xiaohu Guo, Yu Xiang · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 片段裁选、模糊与关节投影</footer>
+</main>
+</body></html>
