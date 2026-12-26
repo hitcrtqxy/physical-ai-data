@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080e13">
+<title>双手装配台 · Physical AI</title>
+<link rel="icon" href="../mark.svg">
+<script>if(new URL(location.href).searchParams.get('embed')==='1')document.documentElement.classList.add('embed')</script>
+<link rel="stylesheet" href="fit.css">
+<script type="module" src="fit.mjs"></script>
+</head>
+<body>
+<main id="root">
+<header><a href="../#grip">← 返回 Physical AI</a><h1>双手装配台</h1><p>把两个接头装到一起。先固定右侧套筒，再沿轴线插入左侧插头。</p></header>
+<section class="box">
+ <div class="head row">
+  <div class="levels"><b>双手装配台</b><div class="modes" id="level" role="group" aria-label="选择关卡"><button aria-pressed="true">01 水平</button><button aria-pressed="false">02 斜向</button><button aria-pressed="false">03 精密</button></div></div>
+  <div class="modes" role="group" aria-label="输入方式">
+   <button id="demo" aria-pressed="true"><span>▷</span> 示范</button>
+   <button id="manual" aria-pressed="false">手动操作</button>
+   <button id="cam" aria-pressed="false"><svg width="17" height="15" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="1" y="4" width="13" height="11" rx="2"/><path d="M14 8 21 4v11l-7-4z"/></svg><span id="camt">双手摄像头</span></button>
+  </div>
+ </div>
+ <div role="alert" id="alert" hidden></div>
+ <div class="layout">
+  <div class="desk">
+   <div class="glass">
+    <canvas id="world" role="img" aria-label="对接工作台。可分别拖动左侧插头和右侧套筒，滑动下方角度控制旋转。键盘使用方向键、Q、E，空格切换零件。" tabindex="0"></canvas>
+    <div class="badges"><span id="tag">动作示范</span><span id="axis">目标角度 0°</span></div>
+    <div id="receipt" hidden><div><b id="receiptTitle">装配完成</b><small id="result"></small></div><button class="primary" id="advance">下一关 →</button></div>
+   </div>
+   <div id="rotors">
+    <label class="left" for="turn0"><span>左 · 插头</span><input type="range" min="-40" max="40" step="1" value="0" id="turn0" aria-label="左侧插头角度"><output id="angle0">0°</output></label>
+    <label class="right" for="turn1"><span>右 · 套筒</span><input type="range" min="-40" max="40" step="1" value="0" id="turn1" aria-label="右侧套筒角度"><output id="angle1">0°</output></label>
+   </div>
+  </div>
+  <aside>
+   <div class="sequence"><span>固定套筒</span><span>对准插头</span><span>插入</span></div>
+   <div id="guide"><h2 id="task" role="status"></h2><p id="hint"></p></div>
+   <div class="instrument">
+    <canvas id="scope" aria-label="对接中心偏移与倾角指示"></canvas>
+    <video id="live" muted playsinline webkit-playsinline hidden></video>
+    <canvas id="preview" hidden aria-label="摄像头镜像手势预览"></canvas>
+   </div>
+   <div class="measure">
+    <div class="row"><span id="offsetLabel">位置偏差</span><output id="offset"></output></div>
+    <div class="row"><span>角度偏差</span><output id="theta"></output></div>
+    <div class="row"><span>已插入</span><output id="depth"></output></div>
+    <div class="rail"><div id="fill"></div></div>
+   </div>
+  </aside>
+ </div>
+ <div class="row foot">
+  <button id="start" class="primary">动手试试</button>
+  <button id="reset">↺ 重置</button>
+  <span id="brief"></span>
+  <button id="save" disabled>导出轨迹 ↓</button>
+ </div>
+</section>
+<details>
+ <summary>玩法、轨迹字段和摄像头说明</summary>
+ <div>
+  <p><strong>手动操作</strong>　把右侧青色套筒拖向虚线框，在角度条上调到目标角。套筒固定后，把左侧金色插头对准入口，顺着虚线推入。可以两指同时拖动，也可以逐个调整。入口受阻时，先将插头向左退，再重新对准。</p>
+  <p><strong>键盘</strong>　点击工作台后，用方向键平移，Q / E 旋转，空格键切换左右零件，按住 Shift 加速。三关均可自由重玩。角度以水平向右为 0°，顺时针为正。</p>
+  <p><strong>摄像头</strong>　画面为镜像。屏幕左、右半区的手分别控制插头、套筒。张开双手，让手指向上，移动掌心并左右倾斜手掌。摄像头按需开启，识别模型由 jsDelivr 和 Google 加载，本机处理，不录制或上传画面。完成装配、离开工作区或切换输入会关闭摄像头。</p>
+  <p><strong>几何判定</strong>　仅在虚拟平面计算位置、角度和沿轴距离。右侧接头就位时自动固定，入口允许少量偏差。示范由程序生成。这里没有模拟碰撞、受力或真实机械臂运动。</p>
+  <p><strong>导出 CSV</strong>　记录当前关卡的虚拟输入与显示位置，水平向右为 X 正向，竖直向下为 Y 正向，单位为虚拟毫米。input 为平滑后的控制目标，pose 为应用夹具和导轨约束的结果，角度单位为度。phase 依次用 0、1、2、3 表示固定、对准、插入与完成。摄像头模式额外记录左右半区掌心是否可见（visible 为 0 时，控制目标保持上次值）。时间以本轮开始为零，最多保留 18,000 行。重置、换关或重新开始示范会清空。</p>
+ </div>
+</details>
+</main>
+</body>
+</html>

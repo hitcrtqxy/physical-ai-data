@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080e13">
+<title>引力工坊 · Physical AI</title>
+<link rel="icon" href="../mark.svg">
+<script>if(new URL(location.href).searchParams.get('embed')==='1')document.documentElement.className='embedded'</script>
+<link rel="stylesheet" href="field.css">
+<script type="module" src="field.mjs"></script>
+</head><body><main id="root">
+<header><a href="../#grip">← Physical AI</a><h1>引力工坊</h1></header>
+<section class="instrument">
+ <div class="space" id="space">
+  <canvas id="sky" tabindex="0" aria-label="两颗发光星核。鼠标或双指拖动让它们靠近。键盘方向键控制蓝色星核，WASD 控制金色星核，空格触发爆发。"></canvas>
+  <div class="top">
+   <nav aria-label="输入方式" class="island">
+    <button id="hands" aria-pressed="true">双手回放</button>
+    <button id="touch" aria-pressed="false">触控</button>
+    <button id="camera" aria-pressed="false"><svg viewBox="0 0 22 18" stroke="currentColor" fill="none" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="4" width="13" height="11" rx="2"/><path d="M14 8 21 4v11l-7-4z"/></svg><span id="camTitle">开启摄像头</span></button>
+   </nav>
+   <div class="island">
+    <button id="pause" aria-label="暂停" title="暂停"><svg id="pauseIcon" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg><svg id="playIcon" hidden viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z" fill="currentColor"/></svg></button>
+    <button id="reset" aria-label="复位" title="复位"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 9a8.5 8.5 0 1 1 1 8M4 3v6h6"/></svg></button>
+   </div>
+  </div>
+  <div id="message" role="status" hidden></div>
+  <div id="preview">
+   <div class="view">
+    <video id="video" src="../data/hand/main.mp4" muted playsinline x5-playsinline webkit-playsinline loop preload="auto" poster="../data/hand/cover.jpg"></video>
+    <video id="live" muted playsinline x5-playsinline webkit-playsinline hidden></video>
+    <canvas id="skeleton"></canvas>
+   </div>
+   <div class="caption"><b id="source">HAND</b><output id="time">0.00 s</output></div>
+  </div>
+  <div class="caption touchTips" id="touchTips" hidden><i></i><i></i> <span id="tip">双指可分别拖动</span></div>
+  <div class="info"><div id="state">双星对转</div><div id="count">靠近后爆发</div></div>
+ </div>
+ <div id="handclock" hidden><output id="fieldFrame">F000</output><input type="range" min="0" max="359" step="1" value="0" id="fieldTime" aria-label="逐帧查看手部回放和星云"><button id="meet">看交接</button></div>
+ <div class="bottom">
+  <p id="guide">拖动两颗星核，让它们靠近、爆发，再重聚。</p>
+  <div class="modes" aria-label="调节引力">
+   <button id="pull" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M1 12h8M5 8l4 4-4 4M23 12h-8m4-4-4 4 4 4"/></svg>吸引</button>
+   <button id="push" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M1 12h8M5 8l-4 4 4 4M23 12h-8m4-4 4 4-4 4"/></svg>斥开</button>
+   <button id="spin" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 11a10 10 0 0 1 17-6l2 3m0-6v6h-6M22 13a10 10 0 0 1-17 6l-2-3m0 6v-6h6"/></svg>对转</button>
+   <button id="burst"><svg viewBox="0 0 24 24"><path d="M12 1Q13 11 23 12Q13 13 12 23Q11 13 1 12Q11 11 12 1Z"/></svg>爆发</button>
+  </div>
+ </div>
+</section>
+<details>
+ <summary>操作方式与输入来源</summary>
+ <div class="details">
+  <p>拖动任一星核即可接管。把两颗星核合拢会引发一次爆发，分开后可再次触发。吸引、斥开、对转会改变粒子的运动，再点一次恢复自动模式。方向键和 WASD 可分别移动两颗星核。</p>
+  <p>开启摄像头后，双掌各控制一颗星核。移动手掌控制位置，张合手指改变星盘尺度，转动手腕改变倾角，向镜头靠近可放大星云。只有一只手入镜时，另一颗星核停在原位。</p>
+  <p><span id="credit">HO-Cap 白瓶片段 · HAND 双手三维重建样例。</span>两种颜色标出同帧关节和对应星核。腕点和四个掌指关节的平均位置控制星核，拇指与食指间距控制星盘尺度。右下角为三维掌心间距估计，爆发由画面中两颗星核的距离触发。粒子运动为艺术化模拟。<a href="https://irvlutd.github.io/HOCap/" target="_blank" rel="noopener">HO-Cap</a> · Jikai Wang 等，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>，选段、模糊与关节投影。</p>
+  <p>摄像头模式使用独立的 MediaPipe 单目手部识别。授权后从 jsDelivr 和 Google 下载组件，在本机处理画面，不保存、不上传。切换输入、暂停或离开时关闭摄像头。</p>
+ </div>
+</details>
+</main></body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>白瓶交接 · 双手的三维重放</title>
+<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="./style.css">
+<script>if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.className='embed'</script>
+</head>
+<body>
+<main>
+<header><a href="../#grip">← 返回主页</a><h1>一只白瓶，两只手</h1><p>用同一帧的相机画面和三维坐标，观察瓶子如何从右手交给左手。</p></header>
+<article>
+<div id="duet">
+<section class="camera">
+  <div class="bar"><h2>相机画面</h2><div class="seg" id="angles" aria-label="选择相机"><button data-c="right">俯拍</button><button data-c="center" aria-pressed="true">侧拍</button><button data-c="left">左机</button><button data-c="extra">附加</button></div></div>
+  <div class="stage">
+    <canvas id="rgb" width="640" height="480" aria-label="HO-Cap 原片与对应帧的双手关节投影"></canvas>
+    <span class="badge" id="rgbTag">HO-Cap</span>
+    <button id="wide" class="pill" aria-pressed="false">原幅</button>
+    <button id="overlay" class="pill" aria-pressed="true">关节投影</button>
+    <p id="rgbLoad">正在读取画面…</p>
+  </div>
+</section>
+<section class="space">
+  <div class="bar"><h2>三维重放</h2><div class="seg" id="modes" aria-label="选择显示对象"><button data-mode="all" aria-pressed="true">手与瓶</button><button data-mode="hand">双手</button><button data-mode="object">白瓶</button></div></div>
+  <div class="stage">
+    <canvas id="sculpt" tabindex="0" aria-label="三维场景，拖动或用方向键旋转，加减号缩放"></canvas>
+    <span class="badge">拖动旋转</span>
+    <div class="tools"><button id="smaller" aria-label="缩小">−</button><button id="larger" aria-label="放大">＋</button><button id="reset" aria-label="恢复视角" title="恢复视角">复位</button></div>
+    <button id="trail" class="pill" aria-pressed="true">指尖轨迹</button>
+    <div class="key"><span class="left">左手</span><span class="right">右手</span><span class="gold">瓶体参考</span></div>
+    <p id="stageLoad">正在构建三维场景…</p>
+  </div>
+</section>
+</div>
+<div class="timeline">
+  <div class="playbar">
+    <div class="transport">
+      <button id="play" aria-label="播放" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4L20 12L7 20Z"/></svg></button>
+      <button id="prev" aria-label="上一帧" title="上一帧"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zm14 0L8 12l11 7z"/></svg></button>
+      <button id="next" aria-label="下一帧" title="下一帧"><svg viewBox="0 0 24 24"><path d="M17 5h2v14h-2zM5 5l11 7L5 19z"/></svg></button>
+      <output id="when">00.00 s</output><small id="frame"></small>
+    </div>
+    <div id="events" aria-label="跳到操作片段"><button data-start="0">取瓶</button><button data-start="83">提起</button><button data-start="147">交接</button><button data-start="210">移放</button><button data-start="251">放下</button><button data-start="308">收手</button></div>
+    <select id="speed" aria-label="回放速度"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option></select>
+  </div>
+  <div class="ruler">
+    <canvas id="chart" aria-label="左右手所选指尖距白瓶参考原点的距离曲线"></canvas>
+    <input id="scrub" type="range" aria-label="拖动浏览全部 360 帧" min="0" max="359" value="147">
+  </div>
+  <div class="measure">
+    <label><select id="digit" aria-label="选择测量的手指"><option value="4">拇指</option><option value="8" selected>食指</option><option value="12">中指</option><option value="16">无名指</option><option value="20">小指</option></select>指尖到瓶体原点</label>
+    <div class="read"><span class="left">左手 <b id="left">—</b></span><span class="right">右手 <b id="right">—</b></span></div>
+    <span class="tip">拖动曲线逐帧查看</span>
+  </div>
+</div>
+</article>
+<div class="notes"><p><span id="origin">HAND 双手估计</span> · HO-Cap 白瓶参考位姿。每只手的曲面由 21 个关节生成。指尖到瓶体原点的距离不能判断接触。</p>
+<details><summary>数据说明</summary>
+<p id="source"></p>
+<div id="audit" hidden>
+ <div class="inset"><canvas id="crop" width="456" height="268" aria-label="所选左手指尖的相机画面局部放大"></canvas><small id="cropTag"></small></div>
+ <div><strong>逐帧复核</strong>　点帧号切换俯拍画面与对应手指。局部蓝圈为左手指尖估计位置。
+ <p><button data-check="0">F000</button> 首帧左右手身份暂定。</p>
+ <p><button data-check="272">F272</button> <button data-check="273">F273</button> <button data-check="274">F274</button> 左拇指在瓶侧的投影有偏差。</p>
+ <p><button data-check="284">F284</button> → <button data-check="285">F285</button> 左食指尖的三维估计移动了 <span id="jump"></span> mm。仅凭相邻两帧无法区分真实运动与重建偏差。</p>
+ </div>
+</div>
+<p>四个视角按源帧号与手部估计、物体参考位姿对应，共 360 帧。画面中的标记是将三维关节投到选定相机，遮挡处也会显示。左右按手部模板标注。三维视图以虚拟相机观察同一场景，手掌与手指为程序化曲面，白瓶采用 2,000 个三角面的物体网格。参考位姿来自数据集，未使用指尖推算。</p>
+<p>轨迹保留最近 45 帧的所选指尖位置。曲线显示两侧指尖到瓶体参考原点的直线距离，缺失帧断开，不插值。操作阶段为人工划分。</p>
+<p><a href="https://irvlutd.github.io/HOCap/" target="_blank" rel="noopener">Jikai Wang 等 · HO-Cap ↗</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0 ↗</a>　<a href="../workbench.html#sources" target="_blank" rel="noopener">来源与处理记录 ↗</a></p>
+</details></div>
+</main>
+<script type="module" src="./mirror.mjs"></script>
+</body></html>
