@@ -1,79 +1,121 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0a1016">
-<title>Physical AI｜多模态操作数据</title>
-<link rel="icon" type="image/svg+xml" href="mark.svg">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Physical AI">
-<meta property="og:title" content="Physical AI｜多模态操作数据">
-<meta property="og:description" content="让人类操作经验，成为机器可学习的数据。探索七条操作记录，沿时间轴复核手物运动、肌电、力与触觉。">
-<meta property="og:image" content="https://hitcrtqxy.github.io/physical-ai-data/film-cover.jpg">
-<meta property="og:image:width" content="1280">
-<meta property="og:image:height" content="720">
-<meta property="og:image:alt" content="Physical AI 多模态操作数据。Hoi! 公开记录中，操作者用手持夹爪开合柜门。">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="查看真实人类操作、多视角手物几何、肌电、力与触觉、机器人和仿真样本。按源时钟复核、标记和导出。">
-<link rel="stylesheet" href="lab.css"><script type="module" src="lab.mjs"></script></head>
-<body>
-<header><div class="wrap nav">
-<a class="word" href="#top"><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><path d="M0 6H29M0 17H17" stroke="currentColor" stroke-width="5"/></svg>Physical AI<span>多模态操作数据</span></a>
-<nav><a href="#catalog">样例目录</a><a href="#studio">工作区</a><a href="#contrast">独立对照</a><a href="#research">研究与验证</a></nav>
-<button class="openfilm" id="watch"><svg width="13" height="14" viewBox="0 0 13 14"><path d="M1 1V13L12 7Z" fill="currentColor"/></svg>观看演示</button>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>松手以后 · 手与物的交互实验｜秦星宇 · Physical AI 多模态操作数据</title>
+<meta name="description" content="从一次双手交接出发，试着用手的三维轨迹驱动虚拟瓶。动手改变松手规则，观察它何时失效。另有肌电、力与触觉、机器人操作等七条记录。">
+<meta property="og:title" content="松手以后，虚拟瓶能留在桌上吗？｜秦星宇 · Physical AI">
+<meta property="og:description" content="亲手切换两种跟随方式，观察同一次交接的不同结局。附多模态操作数据工作区。">
+<meta property="og:image" content="https://hitcrtqxy.github.io/physical-ai-data/relay-cover.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website"><meta name="theme-color" content="#f6f6f0">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="field.css">
+<script>if(['#top','#catalog','#studio','#contrast','#research','#sources'].includes(location.hash))location.replace('./workbench.html'+location.search+location.hash)</script>
+<script type="module" src="field.mjs"></script>
+</head><body>
+<header id="home"><div class="box">
+<a class="word" href="#home"><svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" fill="#13282b" rx="9"/><g stroke="#d2fc73" stroke-width="3"><path d="M7 22 17 12 24 19 29 14M7 29 17 19 24 26 29 21" fill="none"/></g></svg>秦星宇 <span>Physical AI</span></a>
+<nav><a href="#test">交互实验</a><a href="#data">多模态数据</a><a href="#about">关于我</a></nav>
+<a class="legacy" href="./workbench.html#studio">数据工作区 ↗</a>
 </div></header>
-<main id="top">
-<section class="hero wrap"><div class="pitch">
-<div class="kicker">早期技术与数据原型</div>
-<h1>让人类操作经验，<br>成为机器<br><em>可学习的数据。</em></h1>
-<p>手如何移动，物体怎样响应，夹爪何时受力？<br>从一段操作出发，沿时间轴查看支持判断的证据。</p>
-<a class="primary" href="#catalog">探索操作数据</a>
+<main>
+<div class="box" id="test">
+<div class="intro">
+<div><div class="kicker"><i></i> HAND　/　手物交互实验　01</div>
+<h1>松开手，虚拟瓶会留下吗？</h1>
+<p>从交接那一帧开始，只用左手的三维轨迹驱动虚拟瓶。切换松手规则，看同一次交接的两种结局。</p></div>
+<a class="film" href="relay.mp4"><span>▶</span> 36 秒短片</a>
 </div>
-<figure>
-<video id="orbit" autoplay loop muted playsinline preload="metadata" poster="orbit.jpg" src="orbit.mp4" aria-label="同一帧手物空间关系，相机绕行"></video>
-<button id="still" title="在工作区查看本帧"><img src="data/hand/cover.jpg" alt="第 160 帧原始俯视图"><span>同帧观测</span></button>
-<figcaption><div><strong>双手交接白瓶</strong> <span>源帧 160 · 定格环绕</span></div>
-<small><b>HAND 关节预测</b>　<i>HO-Cap 物体参考</i></small></figcaption>
-<button id="freeze" aria-label="暂停环绕" title="暂停或继续相机环绕">Ⅱ</button>
-</figure>
+<div id="panel">
+<div class="stage">
+<div class="clip"><video id="movie" poster="data/hand/cover.jpg" playsinline webkit-playsinline muted preload="auto" src="data/hand/main.mp4" aria-label="HO-Cap 原始交接片段"></video>
+<span class="badge" id="vlabel">实拍 · HO-Cap</span>
+<button class="badge" id="view" title="在俯拍与侧拍之间切换">换视角 ⇄</button><small id="unavailable" hidden>录像加载失败，三维回放仍可使用。</small></div>
+<div class="model"><canvas id="model" width="900" height="500" aria-label="可拖动旋转的手部骨架、虚拟瓶和参考网格"></canvas>
+<div class="legend"><span>虚拟瓶</span><span>参考网格</span></div>
+<button id="reset" class="badge">复位 ↺</button><span class="rotate">拖动旋转</span>
+<div class="metric"><b id="instant">—</b> mm<small>当前位置偏差</small></div>
+</div>
+</div>
+<div class="bar">
+<button id="play" aria-label="播放或暂停" disabled>▶　播放</button><output id="stamp">5.33 s</output>
+<input type="range" id="seek" aria-label="源帧" min="160" max="359" value="160" step="1">
+<output id="frame">F160</output><button id="speed" aria-label="变速">1×</button></div>
+<div class="switches">
+<div class="modes" id="modes"><button data-mode="rigid" aria-pressed="true">一直跟手</button><button data-mode="open" aria-pressed="false">张手释放</button></div>
+<span class="hint" id="hint">正在读取交接片段…</span>
+<button id="jump">看松手后 →</button>
+</div>
+<div id="adjust" hidden><label for="threshold">张开阈值 <b id="value">100 mm</b></label><input type="range" min="70" max="125" step="1" value="100" id="threshold"><div><button id="low">试试 90 mm</button><button id="normal">恢复 100 mm</button></div></div>
+</div>
+<p id="loadmsg" role="status" hidden></p>
+<p class="caption">录制数据回放 · 左手为橙色，右手为蓝色。两只手来自 HAND 预测，瓶体参考来自 HO-Cap。<a href="workbench.html?sample=hand#studio">看完整 12 秒与四机位 ↗</a></p>
+<noscript><p>此实验需要 JavaScript。也可以<a href="relay.mp4">观36 秒短片</a>或<a href="demo.mp4">观看多模态演示</a>。</p></noscript>
+<section class="finding duo">
+<div>
+<div class="kicker">01 A　/　把失误留下来</div>
+<h2>手能带走瓶子，<br>也会把它带回来。</h2>
+<p>我把虚拟瓶固定在左手掌的坐标系里。真人把瓶子放下后，虚拟瓶却被“粘”在手上。于是我试了一条简单规则，拇指和食指张开到一定距离，连续三帧就把虚拟瓶留在原处。</p>
+<p>试着把阈值从 100 调到 90 毫米。这个人搬瓶子时也会调整握姿，瓶子还在半路，程序就松手了。</p>
+<button class="textBtn" id="test90">回到实验，试一次过早松手 ↗</button>
+</div>
+<div class="paper">
+<div class="row"><h3>同一次交接，三种处理</h3><button class="textBtn" id="export">导出数据 ↓</button></div>
+<p class="sub">瓶体原点平均位置偏差，越小越好 · F161–359</p>
+<div class="results" id="results"></div>
+<div class="plot"><canvas id="plot" aria-label="随时间变化的三种位置偏差，点按可以跳到对应帧"></canvas></div>
+<div class="axis"><span>5.37 秒</span><span>点按曲线定位</span><span>11.97 秒</span></div>
+<p class="note" id="find">只用同一段录像设置和检查阈值，尚未验证对其他人和物体的效果。</p>
+</div>
 </section>
-<section id="catalog"><div class="wrap">
-<div class="sectiontitle"><div><div class="kicker">Sample catalog</div><h2>样例目录</h2></div><p id="counts"></p></div>
-<div class="switches" id="filters"></div>
-<div class="cards" id="cards" aria-live="polite"></div>
-<details id="coverage"><summary>模态覆盖矩阵 <small>仅统计本次接入字段</small></summary><div id="matrix" class="scroll"></div><p>亮格表示有数据，短横线表示本样例未提供。F/T 为力与力矩，阶段包含人工标注和派生区间。点按任意一行即可查看。</p></details>
+<details><summary>怎么算的？哪些信息给了虚拟瓶？</summary>
+<div class="notes"><p>我手动选择双手都靠近瓶子的第 160 帧，读取一次瓶体位置和朝向。此后，驱动程序只读 HAND Witness 的左手预测。白色网格和偏差曲线单独使用 HO-Cap 后续参考位姿。摄像机跟随展示区域，不影响驱动结果。</p>
+<p>取腕部和四个掌指关节的均值为掌心，用食指根部到小指根部的连线和腕至中指根部的方向建立掌坐标系。只平移保留初始朝向和偏移量。一直跟手会随手掌一起旋转。张手释放在后一种方法上加了阈值，一旦触发就固定当时的位姿，不再抓取。未模拟重力、碰撞和支撑。</p>
+<p>逐帧计算虚拟瓶原点与参考原点在同一坐标系里的欧氏距离，对初始化之后的 199 帧取算术平均。它没有评价角度、接触力或机器人成功率。初始帧和阈值都是看过本条录像后选的。<a href="relay.mjs">查看驱动计算</a> · <a href="data/hand/sample.json">原始记录</a> · <a href="generate_dist.py">表面距离计算</a></p></div>
+</details>
+<section class="duo geometry">
+<div><div class="kicker">01 B　/　从机器人队的一次联调说起</div>
+<h2>看见了球，<br>夹爪怎么还抓空了？</h2>
+<p>在哈工大竞技机器人队，我遇到过一次抓球偏差。深度相机看到的是球面，而夹爪需要的是球心，我们漏算了一个半径。</p>
+<p>换成有把手的瓶子，又该量到哪里？这里可以选择瓶体参考原点，或直接量到最近的三角面。切换定义，观察同一帧里的距离和整段触发时间。</p>
+<p class="note">这是独立的几何分析，用了逐帧瓶体参考，不参与上面的驱动。指尖靠近表面，也可能有穿模或估计误差，无法由此断定接触或受力。</p>
+</div>
+<div class="paper probe"><div class="row"><h3>两只手何时都靠近瓶子？</h3><span id="df">F160</span></div>
+<div class="dview"><canvas id="detail" width="600" height="330" aria-label="两只手的最近指尖和瓶体，可拖动改变观察方向"></canvas>
+<div id="near"></div></div>
+<div class="dbar"><div class="modes" id="distance"><button data-geo="d" aria-pressed="true">到表面</button><button data-geo="o" aria-pressed="false">到原点</button></div><label>阈值 <select id="radius" aria-label="接近距离阈值"><option>5</option><option selected>15</option><option>30</option><option>60</option><option>70</option></select> mm</label></div>
+<div class="signals"><div id="lines"></div><input type="range" id="sample" aria-label="几何复核源帧" min="0" max="359" value="160" step="1"></div>
+<p class="note" id="rule">每侧取五个指尖中的最短距离，连续三帧达标才亮起。</p>
+</div>
+</section>
+<section id="data">
+<div class="kicker">02　/　Physical AI 多模态操作数据</div>
+<div class="row"><h2>从人的示范，到机器的动作。</h2><a class="film" href="demo.mp4"><span>▶</span> 150 秒完整演示</a></div>
+<p class="deck">我把 6 个来源的 7 条操作记录放进同一个工作区。选一条记录，复核对应时刻的信号、标记片段，再导出并重新载入。每条记录有自己的时间轴。</p>
+<a class="try" href="workbench.html?sample=hoi&amp;clip=force#studio"><div><b>想知道接触时发生了什么？</b><p>打开另一条带传感器的开门记录，在 3.66 秒对照夹爪两侧的触觉图像与 21.39 N 的补偿力模。可直接导出这 97 行数据。</p></div><strong>复核这段操作 ↗</strong></a>
+<div class="gallery">
+<a href="workbench.html?sample=hand#studio"><img src="data/hand/cover.jpg" loading="lazy" alt="白瓶交接"><small>HAND × HO-Cap</small><h3>双手如何交接白瓶？</h3><p>四路视频、三维关节与瓶体姿态</p></a>
+<a href="workbench.html?sample=emg#studio"><img src="data/emg/cover.jpg" loading="lazy" alt="人手整理衣物"><small>EMG-1</small><h3>整理衣物时，手腕在做什么？</h3><p>双腕肌电、惯性信号与画面</p></a>
+<a href="workbench.html?sample=hoi#studio"><img src="data/hoi/cover.jpg" loading="lazy" alt="夹爪操作衣柜"><small>Hoi!</small><h3>夹爪开门时，两侧触觉有何变化？</h3><p>两侧触觉图像与六维力、力矩</p></a>
+<a href="workbench.html?sample=umi#studio"><img src="data/umi/cover.jpg" loading="lazy" alt="双夹具折衣"><small>UMI</small><h3>怎样记录双手折衣示范？</h3><p>双夹具的末端位姿与开度</p></a>
+<a href="workbench.html?sample=robot#studio"><img src="data/robot/cover.jpg" loading="lazy" alt="机械臂摆放玻璃烛台"><small>FineART</small><h3>双臂接到什么指令？</h3><p>多机位、14 维状态与命令</p></a>
+<a href="workbench.html?sample=sim#studio"><img src="data/sim/cover.jpg" loading="lazy" alt="仿真机械臂"><small>ALOHA Sim　/　仿真</small><h3>换成机械臂，怎么交接？</h3><p>双臂交接方块的仿真记录</p></a>
+</div>
+<div class="links"><a href="workbench.html#contrast">第七条记录 · 对照裸手与工具开柜门 ↗</a><a href="workbench.html#sources">全部数据与许可 ↗</a></div>
+<details class="reading"><summary>我在追踪的三个研究问题</summary>
+<p><a href="https://arxiv.org/abs/2612.21135">StereoHOI ↗</a>　手和物体怎样用同一把尺子来量？这页用同一个相机坐标系，才能把预测指尖和参考瓶体的距离写成毫米。</p>
+<p><a href="https://arxiv.org/abs/2612.35608">PB-HOI ↗</a>　画面里贴在一起，就代表力学上合理吗？我关注穿模、滑动和释放过早等问题。这里没有运行物理求解器。</p>
+<p><a href="https://www.pi.website/blog/pi1">Physical Intelligence π₁ ↗</a>　动作经验能否转化为实际任务能力？我想进一步检验交接标记是否有助于策略学习。这里列的是研究参照，原型没有接入这些模型。</p>
+</details>
+</section></div>
+<section id="about"><div class="box duo">
+<div><div class="kicker">03　/　关于我</div><h2>我是秦星宇。</h2>
+<p>哈尔滨工业大学智能科学与技术专业硕士生。我在机器人队做过视觉识别和联调，在 OriginFlow 研究过用肌电估计手部姿态，目前参与 HAND 多视角双手三维重建研究。</p>
+<p>我想做能在真实世界里帮人完成工作的 AI。这个个人原型是我探索创业方向的一次尝试。网页、实验代码与短片借助 AI 编程工具完成。</p></div>
+<div><div class="kicker">下一步　/　待验证</div><h2>什么时候该松手？</h2>
+<p>我会先换人、换物体，在没用来选阈值的片段上统计提前释放和漏释放。再找做抓取与交接的团队复核失败录像，看他们最想知道的究竟是动作、接触，还是任务结果。</p>
+<p>如果这些标记有用，再比较相同训练预算下，增加交接阶段标记能否改善机器人策略的交接成功率。这个实验还没有做。</p>
+<a class="textBtn" href="https://github.com/hitcrtqxy/physical-ai-data">查看网页实现与计算方法 ↗</a></div>
 </div></section>
-<section id="studio" class="wrap">
-<div class="sectiontitle"><div><div class="kicker">Sample inspector</div><h2>数据工作区</h2></div><select id="choose" aria-label="选择样例"></select></div>
-<div id="loading" role="status">正在读取记录…</div>
-<div id="loaded" hidden>
-<p id="brief"></p>
-<div id="views" class="switches"></div>
-<div class="player"><div id="panel"></div><div id="media"></div></div>
-<div class="mobileactions"><button data-act="play" id="mobileplay">播放</button><output id="timeNow"></output><button data-act="pick" id="mobilepick">定位候选</button></div><div id="synced" role="status"></div><p id="hint"></p>
-<div id="err" role="status"></div>
-<div class="switches signals"><label>曲线 A<select id="cha"></select></label><label>曲线 B<select id="chb"></select></label><label>回放<select id="rate"><option>1×</option><option>0.5×</option><option>0.25×</option></select></label></div>
-<input type="range" id="position" min="0" step=".001" value="0" aria-label="样例时间">
-<div class="switches" id="steps"></div>
-<div class="info"><div><h3>选区复核</h3><div class="mobileactions"><button data-act="start">设为起点</button><button data-act="end">设为终点</button><button data-act="clear">重置</button></div><div class="edit"><label>起点 / 秒<input type="number" min="0" step="any" id="from"></label><label>终点 / 秒<input type="number" min="0" step="any" id="to"></label><button id="range">更新选区</button></div>
-<label>人工标记<input maxlength="56" id="label" placeholder="填写说明，确认后保留在样本中"></label>
-<div class="switches"><button id="confirm">确认标记</button><button id="save">导出 JSON</button><button id="read">重新载入</button></div>
-<input type="file" id="file" accept=".json,application/json" hidden>
-<small>仅在本机处理。JSON 包含选区数据、样例时间与媒体引用。重新载入将与目录原记录逐项核对。</small></div>
-<div><h3>处理结果</h3><p id="calc"></p><p id="stat"></p><h3>学习接口</h3><p id="learn"></p></div></div>
-<details><summary>当前采样行与字段定义</summary><p id="axes"></p><pre id="raw"></pre></details>
-<details open><summary>时间、质量与来源</summary><p id="clock"></p><p id="limit"></p><p id="origin"></p></details>
-</div></section>
-<section id="contrast"><div class="wrap"><div class="sectiontitle"><div><div class="kicker">Task comparison</div><h2>同一扇柜门，两种操作</h2></div></div>
-<p>两段 Hoi! 记录分别由手持夹爪和裸手完成。可以独立播放、拖动或暂停，比较关闭阶段的动作。这里只关联任务和物体，未进行动作重定向或时间对齐。</p><div class="compare" id="duo"></div></div></section>
-<section id="research" class="wrap"><div class="kicker">Research notes</div><h2>已经做过什么，还要验证什么</h2>
-<div class="notes"><article><h3>已有研究</h3><p>HAND Witness 从四路 RGB 估计手部关节。本次在同帧配准了 HO-Cap 的白瓶姿态和网格。另已复核使用初始姿态的 EMG2Pose 历史跟踪实验，输出 20 个局部角度。该实验和这里的双腕整理衣物记录彼此独立。</p></article>
-<article><h3>本次实现</h3><p>保留每条记录自己的采样时钟，计算三维距离、肌电活动与受力区间。可回到观测复核，标记后导出并重载。真机样例已用 NumPy 按帧读出四路图像、状态、目标和子任务。</p></article>
-<article><h3>下一步实验</h3><p>先与使用方确定开合任务和目标夹爪，补采同本体示范。固定示范数量、模型与训练步数，比较仅用视频与加入力、触觉的策略。在未见柜门上测成功率与峰值力。这项训练尚未开展。</p></article></div>
-<details><summary>研究依据与方法边界</summary><div class="notes">
-<article><h3>手和物体的空间关系</h3><p><a href="https://irvlutd.github.io/HOCap/">HO-Cap</a> 提供多视角与物体标注。本例利用外参统一坐标，以手指到物体原点的距离观察交接。判断接触还需要表面距离或独立传感。</p></article>
-<article><h3>肌电能否补充视觉</h3><p><a href="https://github.com/facebookresearch/emg2pose">EMG2Pose</a> 研究从腕部肌电恢复手姿。<a href="https://github.com/zhenqis123/EgoEMG">EgoEMG</a> 提供视角互补的思路。本次只对 EMG-1 计算活动和惯性特征，尚未测试融合收益。</p></article>
-<article><h3>动作怎样迁移</h3><p><a href="https://umi-bridge.github.io/">UMI-Bridge</a> 研究不同示范的动作对应。本例保留手持夹具的位姿和开度，真机另存状态和命令。要迁移还需核对可达性、控制周期和标定。</p></article></div></details>
-<details id="sources"><summary>数据授权与制作说明</summary><p>原始记录归各发布者。本站及影片使用节选、静音转码、裁切、部分隐私遮挡、轨迹和曲线渲染。项目贡献包括已有手部研究和本次适配、分析与交互制作。外部作者未为本项目背书。音乐《回程》为本片原创合成。</p><div id="credits"></div><a href="source_manifest.csv" download>来源与校验表</a>　<a href="processing_evidence.json">处理证据</a>　<a download href="modality_coverage.csv">覆盖表</a></details>
-</section></main>
-<footer><div class="wrap">Physical AI 多模态操作数据　<span>研究原型 · 2026.12</span><a href="#top">回到顶部</a></div></footer>
-<dialog id="movie"><div><strong>Physical AI 多模态操作数据</strong><button id="close">关闭</button></div><video id="moviePlayer" controls playsinline preload="none" poster="film-cover.jpg"></video><div id="movieStatus" role="status"></div><p>150 秒无旁白演示 · 网页压缩版　<a href="#sources" id="attr">查看数据与配乐署名</a>　<a download href="demo.mp4">下载网页版</a></p></dialog>
-<noscript>请启用 JavaScript 以使用交互工作区。</noscript></body></html>
+</main>
+<footer class="box"><p><b>数据与研究说明</b>　手部轨迹为 HAND Witness 研究预测，左右按拟合模板区分。拍摄画面、物体网格和参考位姿来自 Jikai Wang、Qifan Zhang、Yu-Wei Chao、Bowen Wen、Xiaohu Guo、Yu Xiang 的 <a href="https://irvlutd.github.io/HOCap/">HO-Cap</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。使用 subject_8 / 20231024_180111 的前 360 帧，做了截取、隐私模糊、格式转换、几何计算和重绘。其他记录见<a href="workbench.html#sources">逐项署名与许可</a>。</p><a href="#home">回到顶部 ↑</a></footer>
+</body></html>
