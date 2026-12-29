@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>下一推，你来决定 · Physical AI</title>
+<meta name="description" content="选择接触点和推进行程。在浏览器中与机器人策略接力，重做一次动作，观察积木的转动与全程步数。">
+<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="play.css">
+<script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed')</script>
+<script src="play.mjs" type="module"></script></head>
+<body>
+<header><a href="../#grip">←　Physical AI</a><span>02　/　SHARED CONTROL</span><a href="study.html">第一推实验 ↗</a></header>
+<main>
+<div class="hero"><div class="over">人机接力　 /　 PushT</div><h1>下一推，你来决定。</h1><p>把积木推入金色轮廓，覆盖超过 95% 就成功。先推一次，点「比较接力策略」看两种接法。也可以在策略行动时暂停，改写某一步。</p></div>
+<div id="bar" class="bar">
+<div class="line seeds"><button id="prev" aria-label="上一个起点">‹</button><label>起点 <input id="seed" type="number" value="5006" min="5000" max="20299" inputmode="numeric" aria-label="起点编号，5000、10000、20000 各起连续 300 个"></label><button id="next" aria-label="下一个起点">›</button></div>
+<div class="line tour"><button data-s="5006">转向</button><button data-s="5169">微调</button><button data-s="5040">绕行</button><button id="shuffle">随机</button></div>
+<div class="line"><label for="body">转动惯量</label><select id="body"><option value="3000">标准</option><option value="1500">× 0.5</option><option value="750">× 0.25</option><option value="300">× 0.1</option><option value="150">× 0.05</option></select></div>
+<button id="reset">↺　重置</button></div>
+<div id="work" class="work">
+<section class="table">
+<div class="stage"><canvas width="1120" height="1120" tabindex="0" id="map" aria-label="点积木边缘选择接触点，左右键切换，上下键改变行程，回车执行。"></canvas>
+<div class="overlay"><span id="status">准备物理环境…</span><span id="frame">0 / 300</span></div>
+<div id="goal">目标覆盖 &gt; 95%</div>
+<div id="togglePath"><button id="ghost" aria-pressed="false">对照原策略</button></div></div>
+<div class="tools">
+<button id="play" aria-label="回放或暂停">回放</button><input type="range" aria-label="回到任一步" id="timeline" min="0" max="1" value="0"><output id="clock">0 / 0</output><select id="speed" aria-label="回放速度"><option value=".5">½×</option><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select>
+</div></section>
+<section class="aside">
+<div class="stats"><div><small>目标覆盖</small><b id="pct">—</b></div><div><small>角度偏差</small><b id="angle">—</b></div><div><small>质心距离</small><b id="dist">—</b></div></div>
+<div class="design">
+<canvas width="480" height="480" id="pad" aria-label="接触点选择图，与积木方向一致"></canvas>
+<div class="choose">
+<div class="line"><b>接触点</b><div class="step"><button id="back" aria-label="上一个点">−</button><output id="spot">18</output><button id="forth" aria-label="下一个点">+</button></div></div>
+<label for="stroke">推进行程 <output id="length">20</output></label><input id="stroke" type="range" min=".5" step=".5" max="35" value="20">
+<button class="link" id="hint">采用策略建议 ↙</button>
+</div></div>
+<div class="actions">
+<button id="push" class="primary" disabled>执行这一推 →</button><button id="auto" disabled>让策略接力</button>
+</div>
+<div class="extra"><button id="undo" disabled>撤回一推</button><button id="camera">手势选点</button><button id="reload">导入复算</button><input type="file" accept=".json,application/json" id="file" hidden><button id="export" disabled>导出轨迹 ↓</button></div>
+<div class="vision" hidden><video muted playsinline id="live"></video><p id="visual"></p></div>
+<div id="info" aria-live="polite">点选积木边缘，调整行程。白色虚线是模型预测，金色箭头表示推动方向。</div>
+<div class="chart"><div class="legend"><span>覆盖率</span><span id="mine">本局</span><span id="origin">原策略</span></div><canvas id="curve" width="850" height="116" aria-label="本局和原策略的覆盖率曲线，拖动可回看本局"></canvas></div>
+<div class="under"><button id="branch">比较 36 种推法 ↓</button><button id="duel">比较接力策略 ↓</button><a id="open" href="./">完整实验 ↗</a></div>
+</section></div>
+<section class="fork" id="handoff" hidden>
+<div class="over">从当前时刻出发　 /　局部响应与学习排序</div>
+<h2>同一段动作，两种接法</h2>
+<p id="context"></p>
+<div class="caps"><button id="localPath"></button><button id="rankPath"></button></div>
+<canvas id="follow" width="1200" height="160" aria-label="原策略和步数排序的覆盖率"></canvas>
+<div class="legend"><span>横轴为控制步，纵轴为覆盖率</span><a href="study.html#learn" id="explain">模型怎么学 ↗</a></div>
+</section>
+<section class="fork" hidden id="fork">
+<div class="over">同一状态，改变一次动作</div><h2>哪一推能让整段动作更短？</h2>
+<p id="how">保留已经走过的轨迹，只换下一推的接触点。每一条分支随后都由同一策略完成。</p>
+<div class="caps"><button id="peak"></button><button id="fast"></button></div>
+<div id="bars" aria-label="各分支总步数，点击查看"></div>
+<div class="line ends"><span>1 号点</span><span>柱高为全程步数，越低越好</span><span>36 号点</span></div>
+<div class="pickup">
+<canvas width="300" height="300" id="forkPad" aria-label="分支接触点和推入方向，可点选其他位置"></canvas>
+<div class="readout"><div class="step"><button id="prevBranch" aria-label="上一条分支">−</button><b id="which"></b><button id="nextBranch" aria-label="下一条分支">+</button></div>
+<span id="picked" aria-live="polite"></span></div>
+<button id="take">采用这条分支 ↑</button></div>
+</section>
+<section class="labnote">
+<div class="over">从操作到实验</div><h2>第一推更准，全程就一定更快吗？</h2>
+<p>固定起点和行程，把 36 个接触位置各试一次，再交给同一个策略。用 300 个起点采集的 10,800 条分支，训练一个估计完成步数的模型。</p>
+<div class="links"><a href="study.html">看第一推实验 →</a><a href="../sight/">如果看不清积木 ↗</a><a href="../adapt/">如果惯量未知 ↗</a></div>
+<details><summary>操作说明与物理边界</summary>
+<p>点选 T 形边缘或放大图的圆点，设定行程，白色虚线给出基于示范的局部线性预测。按下执行后，白色推杆按几何路径绕行再推进，结果由 Chipmunk2D 逐步计算。手势模式使用可选本地摄像头，画面不上传。方向键也可以选点和改变行程，回车执行。</p>
+<p>两种控制共用同一推杆。默认策略读取完整位姿，根据 206 条公开示范拟合的 36 个局部运动响应作选择。人类选择的是接触点与行程，实际接触可能偏离。橙点记录接触，接触箭头表示冲量方向。角度为与目标的偏差，距离和行程使用仿真单位。</p>
+<p>每步 0.1 仿真秒，内部计算十个子步。超时为 300 步。改变惯量会重置对局，策略不会得到惯量参数。拖回时间轴后执行会从头复算已有命令、保留当时的速度并替换之后的动作。完整对照以相同起点和惯量独立运行。重放速度不影响计算。</p>
+<p>“比较接力策略”会在本机从公开分支表拟合排序模型，再由两种策略分别跑完当前局。选中某条路线后可回放、接管或导出。导入时只在本机读取轨迹文件，从原起点重新执行控制指令，核对每一步的位姿和覆盖率。导出会保留时间轴上的完整轨迹。</p><p>这是平面接触模拟，使用固定的阻尼参数与任务几何。未模拟真实机械臂、相机感知误差或三维接触。仿真数据、手势与手部科研数据分别处理。</p>
+<div class="links"><a href="physics/verify.html">浏览器复算 300 局 ↗</a><a href="physics/README.md">构建与验证</a><a href="physics/NOTICE.txt">代码和许可</a><a href="../push/#methods">策略来源</a></div></details>
+</section></main><footer><a href="../#grip">← 返回虚实交互</a><a href="../#policy">策略学习 →</a></footer>
+<noscript>需要启用 JavaScript 和 WebAssembly。也可查看原版影片。</noscript></body></html>

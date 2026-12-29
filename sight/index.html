@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多看一眼的代价 · 视觉闭环实验｜Physical AI</title>
+<meta name="description" content="一张被遮住的图，会怎样改变机器人的下一推？从 128 × 128 画面估计位姿，复查 500 个真实运行的仿真回合。">
+<meta name="theme-color" content="#090f16">
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="lens.css">
+<script type="module" src="lens.mjs"></script>
+</head>
+<body>
+<header><a href="../#policy">←　Physical AI</a><span>05　 /　 VISION &amp; CONTROL</span><a href="#methods">数据与复现 ↓</a></header>
+<main>
+<section class="intro"><div class="over">PUSHT　 /　 视觉闭环实验</div>
+<h1>看不全时，值得再看一眼吗？</h1>
+<p>让推杆把 T 形积木推入绿色目标。控制器知道推杆在哪，但积木的位置和角度要从 128 × 128 的模拟画面中估计。遇到遮挡，补拍一张要花掉一个控制步。</p></section>
+<section class="studio" id="studio">
+<article class="viewer" id="viewer" aria-busy="true">
+<div class="row top"><div class="tab" id="stage"><button data-mode="raw">原始画面</button><button data-mode="fit" aria-pressed="true">估计轮廓</button><button data-mode="run">动作回放</button></div><button id="share" class="sub">复制此刻</button></div>
+<div class="figs">
+<figure><figcaption><span>只拍一张</span><strong></strong></figcaption><canvas width="700" height="700" aria-label="左侧记录"></canvas><div class="caption"></div></figure>
+<figure><figcaption><span>按需补拍</span><strong></strong></figcaption><canvas width="700" height="700" aria-label="右侧记录"></canvas><div class="caption"></div></figure>
+</div>
+<div class="tools"><div id="key"></div><div class="jump"><button id="full">看全图</button><button id="second">看补拍 B</button></div></div>
+<div class="scrub"><button id="play">看执行 ▶</button><input id="step" min="0" max="300" type="range" aria-label="仿真步数"><output id="position"></output></div>
+<div class="row base"><span id="foot"></span><div class="jump"><button id="last">← 上次决策</button><button id="next">下次决策 →</button></div></div>
+<div id="loading" role="status" aria-live="polite">正在读取画面与决策…</div>
+</article>
+<aside>
+<div class="row"><b class="over" id="readout">对照</b><button id="focus">回到分歧点</button></div>
+<h2 id="title">同一张图，两种选择</h2>
+<p id="reason"></p>
+<div class="score" id="score"></div>
+<div class="row presets"><button data-seed="8009">误判角度</button><button data-seed="8002">无须补拍</button><button data-seed="8044">都能到位</button></div>
+<div class="row selectors"><label>左侧 <select id="left"></select></label><label>右侧 <select id="right"></select></label></div>
+<div class="row picker"><button id="prevSeed" aria-label="上一个起点">←</button><label>起点 <input id="seed" type="number" min="8000" max="8099" value="8009"></label><button id="nextSeed" aria-label="下一个起点">→</button></div>
+</aside>
+</section>
+<section class="narrow" id="budget">
+<div class="over">01　 /　 观测成本</div>
+<h2>同样完成 100 次，少拍了 470 张</h2>
+<p>在四组带遮挡的实验中，固定同一套位姿估计和动作规划，只改变何时补拍。每次都补拍共使用 1,574 张图。根据可见面积决定是否补拍，共用 1,104 张，减少约 29.9%。这批起点中有 39 个全程无需补拍。</p>
+<div class="summary">
+<div class="grid headings"><span>观测规则</span><span>成功回合</span><span>平均用图</span><span>平均步数</span></div>
+<div id="summary"></div></div>
+<p class="fine">每组 100 个相同起点。每回合最多 300 步，目标覆盖率须严格大于 95%。超时按 300 步计。每次只拍一张也可能用掉更多画面，因为反复尝试需要反复观察。无遮挡组仅作为参考。</p>
+<div class="limit">
+<div class="over">改变预算</div>
+<h3>如果每回合只能拍 <output id="quota">12</output> 张呢？</h3>
+<div class="row"><span>1</span><input id="budgetRange" type="range" min="1" max="36" value="12" aria-label="单回合最多使用的画面数"><span>36</span></div>
+<div id="bars"></div><p id="explanation"></p>
+<p class="fine">统计已有记录中，在给定张数内完成的回合。没有为新预算重新规划，也未假设超出预算后可凭记忆继续操作。</p>
+</div>
+</section>
+<section class="narrow">
+<div class="over">02　 /　 配对记录</div>
+<h2>从 100 个起点里挑一对</h2>
+<p>每格代表相同的一个仿真起点。选一个格子，看两条策略怎样走出不同轨迹。点图例，可直接找下一条同类记录。</p>
+<div id="names"></div><div id="points"></div><div id="legend"></div>
+<p class="fine">颜色展示当前两组的完整回合结果，不受上面的预算滑块影响。切换策略可用单张、定期补拍、每次补拍、按需补拍和无遮挡基准。</p>
+</section>
+<section class="narrow" id="methods">
+<div class="over">03　 /　 证据与边界</div>
+<h2>机器人实际能看到什么？</h2>
+<p>每次重新规划时取得一张 Gym-PushT 渲染图。主画面 A 固定遮住 16 列，位置按回合随机。若补拍，则原地等一个控制步，在同一投影上将遮挡带平移 44 列得到 B。只用 B 填回 A 被遮住的区域。这是一项可控的图像遮挡实验，未使用真实相机或双目深度。</p>
+<details><summary>从像素到下一次推动</summary>
+<p>在彩色图中按固定颜色范围提取积木，利用二阶、三阶中心矩估计朝向，用已知 T 形轮廓对可见边界做最多五轮鲁棒点到线配准。位置误差按积木顶边中点计算，单位为 128 像素图上的像素。角度误差取环形最短距离。可视化采用名义几何，渲染轮廓另有约半个像素的描边。</p>
+<p>控制器使用视觉估计、已知推杆位置、固定目标和已知几何。它用 206 条公开示范拟合的局部响应模型，在 36 个候选位置中选择推动位置和行程。随后按固定几何路径执行，再获取新画面。仿真器的积木真值只用于构造场景、评分和事后绘图。轮廓模式使用伪彩显示，放大时依照真值居中，箭头为控制器根据估计轮廓选定的局部推动方向。回放轨迹由逐步日志重绘，原图来自对应决策的无损记录。</p></details>
+<details><summary>五种条件、代价和失败</summary>
+<p>“单张”始终使用 A。“定期”在第 1、4、7… 次规划时补拍。“每次”总是补拍。“按需”在 A 检出的积木面积低于 395 像素时补拍。无遮挡参考组仅使用无遮挡的单张图。所有策略开局先稳定 3 步。补拍的额外一步计入预算，如果这一步已结束回合，就没有第二张图或后续决策。</p>
+<p>间隔和阈值在预实验后固定。预实验用起点 7630–7649，正式评测统一采用 8000–8099。不同策略在首次分歧之后会遇到不同画面，结果反映整条策略的表现，不能把成败全部归因于某一帧。固定条纹在同一回合始终不变，第二次曝光能看到第一张缺失的区域。如果相机标定、光照或物体外观发生较大变化，结果可能改变。</p>
+<p>每次补拍和按需补拍均为 100 次成功。有限样本不能证明总体成功率相等。此次也未与其他遮挡鲁棒的单帧估计器比较。屏幕中的分割阈值、已知轮廓和遮挡位置依赖仿真设定，不能直接推断真实机器人的性能。</p></details>
+<div class="links"><a href="vision.csv" download>下载 500 回合 CSV ↓</a><a id="export" href="#">导出当前决策记录 ↓</a><a href="../push/">查看策略基线 ↗</a></div>
+<details><summary>运行脚本与数据校验</summary>
+<p>使用 Python 3.12，把下列文件放到同一空目录。首次运行会下载公开的 PushT 示范并核验摘要。程序用 3 个进程执行 500 个回合，保存决策图像与轨迹。在独立目录中复跑，所有回合的成败、步数、图像、保存的轨迹与决策记录均一致。覆盖率原始浮点数最大差异低于 10⁻¹⁵。不同运行环境仍可能产生数值差异。</p>
+<div class="links" id="sources"></div><pre>python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt
+python study.py
+python bundle.py
+python audit.py</pre>
+<p>每份原图包内含 100 回合的逐步状态、决策估计与 PNG 原图。<a href="bundle.py">bundle.py</a> 说明二进制结构。也可只下载五个原图包、vision.csv、vision.py 和 audit.py，安装 NumPy 与 OpenCV 后运行 python audit.py。该脚本从 6,727 张原始输入中逐一复算 5,193 次位姿估计，并校验遮挡、补拍规则、轨迹与成败判据。</p><div class="links" id="packages"></div>
+</details>
+<p class="fine">环境与示范来源　<a href="https://github.com/huggingface/gym-pusht">Gym-PushT ↗</a>　<a href="https://diffusion-policy.cs.columbia.edu/">Diffusion Policy · Chi 等 ↗</a></p>
+</section>
+<footer><a href="../push/">←　策略学习</a><a href="../#notes">研究笔记 →</a></footer>
+</main></body></html>

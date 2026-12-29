@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第一推更准，全程就更快吗？ · Physical AI</title>
+<meta name="description" content="从 10,800 次改变第一推的物理模拟中，学习估计操作还要多久。逐步比较两条路径，在浏览器内重新训练并测试 300 个新起点。">
+<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="play.css"><link rel="stylesheet" href="study.css"><script type="module" src="study.mjs"></script></head>
+<body><header><a href="../#policy">←　Physical AI</a><span>05　/　PLANNING</span><a href="./">去推一次 ↗</a></header>
+<main><section class="hero"><div class="over">第一推实验　 /　PushT</div>
+<h1>第一推更准，全程就更快吗？</h1>
+<p>把积木推入金色轮廓。起点相同，第一推的行程都是 20，只换接触点。随后让同一个策略接手，直到覆盖超过 95%。</p></section>
+<div class="tools" id="cases"><label>起点 <select id="seed" aria-label="起点编号"></select></label><button data-seed="5006">眼前更准</button><button data-seed="5169">换个起点</button><button data-seed="5066">两者兼得</button></div>
+<section class="pair">
+<article><h2>第一推后覆盖最多 <b id="p0"></b></h2><canvas width="880" height="880" id="board0" aria-label="先追求覆盖率的轨迹"></canvas>
+<div class="stats"><span id="state0"></span><strong id="val0"></strong></div></article>
+<article><h2>完整路线用步最少 <b id="p1"></b></h2><canvas width="880" height="880" id="board1" aria-label="枚举所得最快轨迹"></canvas>
+<div class="stats"><span id="state1"></span><strong id="val1"></strong></div></article></section>
+<div class="transport"><div class="tools"><button id="run" disabled>播放全程 ▷</button><button id="cut">第一推后</button><button id="end">看终点</button></div><input id="scrub" type="range" min="0" max="300" value="0" aria-label="同步回放控制步"><output id="clock"></output></div>
+<p id="verdict" aria-live="polite">正在载入物理引擎和各起点的完整分支…</p>
+<a id="change" href="./">亲自换一推，再让策略接手 →</a>
+<section class="part"><div class="over">01　 /　枚举 10,800 条路线</div><h2>眼前的进度会遗漏什么？</h2>
+<div class="columns"><div><p>推杆可能绕了远路，积木也可能更难摆正。覆盖率只反映当前重合的面积，无法告诉我们还要走多少步。</p><p>每个起点试遍 36 个位置，全部路线都在 300 步内达标。195 个起点有唯一的首推覆盖率冠军，其中只有 <strong>10 个</strong>也用最少的步数完成。</p></div>
+<div class="number"><strong>19 <small>步</small></strong><p>在这 195 局中，选择首推覆盖率最高的位置，相比全程最快的选择，多用步数的中位数。</p></div></div>
+<details><summary>为什么只统计 195 个起点？</summary><p>其他 105 个起点的 36 次首推覆盖率都为零，无法唯一确定第一推。这里按公开表格的十位小数比较，最快路线允许并列。上方若并列则取编号最小者。“最快”仅指这 36 条已试过的分支，属于事后比较。</p></details>
+</section>
+<section class="part" id="learn"><div class="over">02　 /　从结果学习</div><h2>能不能在推之前，就估出这条路有多长？</h2>
+<p>把 10,800 条路线实际花的步数作为训练标签。给定当前位置和一种推法，用示范中学到的局部响应估算下一姿态，再结合角度、距离和绕行成本，拟合一个简单的步数预测模型。遇到较大的偏差，策略用它重新排列候选动作。</p>
+<p>换到 <strong>300 个新起点</strong>，三组都完成了 300 局。现在比较每局平均用步，越短越好。</p>
+<div class="scores">
+<div>原策略 <span><i style="width:95.593%"></i></span><b>95.59</b></div>
+<div>学习排序 <span><i style="width:91.637%"></i></span><b>91.64</b></div>
+<div>模拟四路 <span><i style="width:84.987%"></i></span><b>84.99</b></div></div>
+<div class="columns"><p><strong>学习排序</strong>平均省 3.96 步。144 局更快、52 局相同、104 局更慢。下图每根线代表一局。点选，观察策略在哪一步走向不同结果。</p>
+<p><strong>模拟四路</strong>在推杆稳定后试走四条完整路线，包含原策略。平均每局共模拟 382.71 步，计入最终选择的路线。</p></div>
+<div class="plot"><div class="stats"><span>↑ 学习排序省下的步数</span><span>↓ 多花的步数</span></div><canvas width="1500" height="210" id="chart" aria-label="300 个新起点逐局步数差异，可由下方滑块查看"></canvas>
+<input type="range" id="test" min="10000" max="10299" value="10175" aria-label="查看测试起点"><div class="tools"><button data-test="10175">省 59 步</button><button data-test="10207">多用 80 步</button><span id="res"></span></div></div>
+<section id="compare">
+<div class="tools pickers"><label>复核 <select id="group"><option value="0">首批 300 局</option><option value="1">新增 300 局</option></select></label><label>起点 <select id="checkseed"></select></label><label>对比 <select id="which"><option value="learn">学习排序</option><option value="rule">只加规则</option><option id="four" value="four">模拟四路</option></select></label></div>
+<div class="pair">
+<article><h2>原策略 <b id="baseCost"></b></h2><canvas width="740" height="740" id="baseboard" aria-label="测试集原策略"></canvas><div class="stats"><span id="baseid"></span><strong id="baseval"></strong></div></article>
+<article><h2><span id="newlabel">学习排序</span><b id="newCost"></b></h2><canvas width="740" height="740" id="newboard" aria-label="测试集另一种策略"></canvas><div class="stats"><span id="newid"></span><strong id="newval"></strong></div></article>
+</div>
+<div class="transport"><div class="tools"><button id="watch">播放 ▷</button><button id="split">首次分歧</button><button id="final">看终点</button></div><input id="moment" type="range" min="0" max="300" value="0" aria-label="测试集对照进度"><output id="time"></output></div>
+<p id="trace"></p><div class="tools launch"><a id="deep" href="#compare">打开当前对照 ↗</a><a id="intervene" href="./">从这个起点亲自接管 →</a></div>
+</section>
+<section class="ablate"><div class="over">复测　 /　600 个起点</div><h2>只是规则起作用吗？</h2>
+<p>保留相同的筛选规则，把模型预测分数设为零。只加规则的 600 局都走出了与原策略相同的动作序列。恢复步数预测后，536 局改变了动作。三组都完成了 600 局。</p>
+<div class="splitbar" aria-label="287 局更快，95 局相同，218 局更慢"><span>287 更快</span><span>95 平</span><span>218 更慢</span></div>
+<p>首批 300 局平均省 3.96 步，新增 300 局平均省 1.98 步。合计每局平均省 <strong>2.97 步</strong>，配对自助法 95% 区间为 1.54 至 4.38 步。中位数为 0，实际收益取决于起点。</p>
+<div class="tools"><button data-extra="20294">复测中省 74 步</button><button data-extra="20099">复测中多用 63 步</button><a href="ablation.csv" download>600 局消融表 ↓</a></div></section>
+<div class="local"><div class="over">03　 /　浏览器实验</div><h2>让这台设备自己跑一遍。</h2>
+<p>从分支记录拟合步数模型，逐个新起点运行三种策略，最后核对公开表。计算只在本机进行，耗时取决于设备。</p>
+<button id="train">重新训练并测试 300 局 →</button><progress id="track" max="300" value="0"></progress>
+<p id="result" role="status">待运行</p></div>
+<details open><summary>实验设计与局限</summary>
+<p>所有路线使用相同的二维刚体模拟、精确位姿、固定惯量和目标几何。每步为 0.1 仿真秒。仅比较控制步数，实际设备耗时还取决于计算、感知和执行速度。</p>
+<p>在原 300 个起点中用末 60 个开发排序规则，最终用 300 个全部重拟合岭回归。部署时策略会改变行程，在大偏差阶段结合预测步数和原评分选点，微调阶段回到原规则。消融对照保留相同的筛选规则，将步数预测置零，用于检验预测分数的贡献。四路组在同一模拟器内提前试走，具有额外信息优势。</p></details>
+<div class="links"><a href="first.csv" download>10,800 条分支 ↓</a><a href="holdout.csv" download>300 局测试 ↓</a><a href="NOTES.md">方法与复现</a><a href="learn.mjs">模型源码</a><a href="physics/verify.html">物理一致性</a><a href="../push/#methods">原策略</a></div>
+</section></main><footer><a href="./">← 自己推一次</a><a href="../#policy">回到策略学习 ↗</a></footer></body></html>

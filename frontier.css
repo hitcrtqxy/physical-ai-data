@@ -1,0 +1,62 @@
+#liveArena{width:100%;height:710px;background:transparent;border:0;display:block;color-scheme:dark}
+#grip,#policy{padding-top:64px}
+#grip .heading,.heading:has(+.sequence){margin-bottom:22px}
+.underArena,.creditline,.scope{color:#90a7b4;font-size:13px;line-height:1.85}
+.underArena{display:flex;flex-wrap:wrap;justify-content:space-between;margin:11px 0 26px;gap:5px}
+.underArena a,.reading>a,.prompts span,.studies span{color:var(--a)}
+.prompts,.studies{display:grid;gap:clamp(14px,1.6vw,24px)}
+.prompts{grid-template-columns:1fr 1fr}
+.prompts a,.studies a{overflow:hidden;border-radius:13px;border:1px solid var(--line);display:flex;min-width:0;background:#101b24;transition:border-color .2s,background .2s}
+.prompts a:hover,.studies a:hover{color:white;border-color:#408779;background:#11252b}
+.prompts a{align-items:center;gap:5%;padding:16px}
+.prompts img{width:39%;border-radius:6px}
+.prompts b,.prompts span,.studies b,.studies span{display:block}
+.prompts small,.studies small{color:#a5bfcd;font-size:12px;letter-spacing:.05em}
+.prompts b{font-size:clamp(14px,1.14vw,18px);margin:4px 0 7px}
+.prompts span,.studies span,.reading>a{font-size:14px}
+#handsPlay{border-top:1px solid var(--line);margin-top:54px;padding-top:44px}
+#handsPlay h2{font-size:clamp(23px,2vw,32px)}
+.studies{grid-template-columns:repeat(3,minmax(0,1fr));padding-top:10px}
+.studies a{flex-direction:column}
+.studies img{width:100%;border-bottom:1px solid var(--line)}
+.studies a>div{padding:clamp(17px,1.7vw,26px);display:flex;flex-direction:column;flex:1}
+.studies h3,.reading h3{font-size:clamp(18px,1.59vw,24px);margin:7px 0 11px;letter-spacing:-.03em}
+.studies p,.reading p{font-size:15px;line-height:1.8}
+.studies h3+p{padding-bottom:21px;flex:1}
+.studies strong{font:600 clamp(22px,2.05vw,30px)/1.4 var(--mono);letter-spacing:-.055em;color:var(--a)}
+.studies em{color:var(--shade);font:14px Arial;letter-spacing:0}
+.studies strong+p{font-size:13px;line-height:1.6;margin-top:4px;color:#aac0ce;min-height:3.2em}
+.studies span{padding-top:15px;border-top:1px solid #283d47;margin-top:14px}
+.scope{margin:17px 0 0;max-width:72em}
+#training{padding-top:44px;border-top:1px solid var(--line);margin-top:35px}
+.reading{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:25px 3%;margin-top:34px;background:linear-gradient(110deg,#10272a,#101b24);border-radius:12px}
+.reading div{max-width:740px}.reading>a{white-space:nowrap}
+#project{grid-template-columns:49% 45%;padding-bottom:45px}
+#project p{line-height:1.85;margin-top:14px}
+#project h2{font-size:clamp(27px,3.1vw,45px);margin:14px 0 22px}
+.creditline{border-top:1px solid var(--line);padding:19px 0}
+@media(max-width:1070px){
+ .prompts a{display:block}.prompts img{display:none}
+ .studies p{font-size:14px}.studies h3{font-size:17px}
+ .studies strong+p{min-height:4.8em}
+}
+@media(max-width:910px){
+ .studies{grid-template-columns:1fr}.studies a{display:grid;grid-template-columns:40% 1fr;align-items:center}
+ .studies img{border:0}.studies h3+p{padding-bottom:15px}
+ .studies strong+p{min-height:0}.studies h3{font-size:21px}
+ #project{grid-template-columns:1fr;gap:24px}#project .poster{max-width:630px}
+ .reading{display:block}.reading>a{display:block;margin-top:15px}
+ #liveArena{height:1020px}
+}
+@media(max-width:640px){
+ #grip,#policy{padding-top:38px}.studies{gap:22px}.studies a{display:block}.studies a>div{padding:20px}
+ .studies strong{font-size:25px}
+ .prompts{grid-template-columns:1fr;gap:12px}.prompts a{display:flex;padding:13px}.prompts img{display:block;width:31%}
+ .prompts b{font-size:14px;line-height:1.55}.prompts small,.prompts span{font-size:12px}
+ #handsPlay{margin-top:30px;padding-top:26px}.reading{padding:18px}
+ #grip .heading:first-child,#policy .heading{display:block}
+ #grip .heading:first-child h2,#policy .heading h2{font-size:clamp(23px,6.4vw,29px);margin:7px 0}
+ .underArena,.creditline,.scope{font-size:12px}.underArena{margin-bottom:15px}
+}
+@media(max-width:370px){.prompts img{display:none}.btn{gap:6px;padding:0 10px}}
+

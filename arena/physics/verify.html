@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>复算 300 个起点 · Physical AI</title>
+<meta name="description" content="在你的设备上用 Chipmunk2D 实时仿真，复算 300 个起点的推块动作，再与 Python 原始评测逐条对照。">
+<link rel="icon" href="../../mark.svg">
+<style>
+:root{color-scheme:dark;--a:#71efce;--b:#ffbd81;--txt:#f1f7fb;--dim:#aac0cc;--line:#263945;--mono:Consolas,Menlo,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:auto;width:min(94%,1100px);background:#090f16;color:var(--txt);font:15px/1.72 Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+a,button,summary{color:var(--a);cursor:pointer;text-decoration:none}
+button,input{font:inherit;background:#192d38;color:var(--txt);border:1px solid #294350;border-radius:6px;padding:6px 13px}
+button:disabled{opacity:.45;cursor:default}
+a:hover,summary:hover{color:#fff}
+button:not(:disabled):hover{border-color:var(--a)}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,footer{padding:16px 0;border-bottom:1px solid var(--line)}
+header a:first-child{color:white;font-size:18px;font-weight:bold}
+header span,.over{font:12px/1.65 var(--mono);color:var(--a);letter-spacing:.1em}
+h1,h2{line-height:1.3;margin:12px 0;text-wrap:balance}
+h1{font-size:clamp(26px,3.5vw,46px)}
+h2{font-size:clamp(22px,2.8vw,32px)}
+p,.muted{color:var(--dim)}
+p{margin:8px 0 18px;max-width:54em}
+.intro{padding:34px 0 5px}
+.line{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#run{background:var(--a);color:#0a2224;border-color:transparent;font-weight:bold;padding:9px 17px}
+#status{font-size:14px;flex:1;min-width:220px}
+.box{background:#0f1c26;border:1px solid var(--line);border-radius:14px;padding:clamp(14px,2.2vw,26px);margin:18px 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stats div{font-size:13px;color:var(--dim)}
+.stats strong{display:block;font:600 clamp(21px,3vw,34px)/1.35 var(--mono);color:var(--txt)}
+.stats>div:first-child strong{color:var(--a)}
+.legend{font-size:13px;color:var(--dim);margin-top:18px;border-top:1px solid var(--line);padding-top:13px}
+.colors,.legend span{display:flex;gap:10px;align-items:center}
+.legend span{gap:5px}
+.legend i{width:8px;height:8px;border-radius:2px;background:var(--a)}
+.legend span+span i{background:var(--b)}
+canvas{width:100%;display:block;height:212px;cursor:crosshair;touch-action:pan-y;margin:8px 0}
+.controls{justify-content:flex-start;margin:10px 0}
+input[type=number]{width:90px;text-align:center;font-family:var(--mono)}
+#detail{font-size:14px;min-height:52px;margin:8px 0}
+#detail b{color:#fff}
+#detail a{white-space:nowrap;margin-left:10px}
+#save{font-size:13px}
+.explain{margin:34px auto 42px;max-width:875px}
+.explain h2{margin:12px 0}
+table{width:100%;font-size:14px;text-align:right;border-collapse:collapse}
+th,td{border-bottom:1px solid var(--line);padding:6px 0;font-size:13px}
+th:first-child,td:first-child{text-align:left}
+td{font-family:var(--mono)}
+details{margin:20px 0}
+.links{display:flex;flex-wrap:wrap;gap:6px}
+.links a{padding:4px 10px;background:#162934;border-radius:4px;font-size:13px}
+footer{border-top:1px solid var(--line);border-bottom:none;padding-bottom:36px;font-size:14px}
+@media(max-width:690px){
+ body{width:92%;font-size:14px}
+ header span{display:none}
+ .stats{grid-template-columns:1fr 1fr}
+ .intro{padding-top:19px}
+ .controls, .controls button{font-size:13px}
+ .controls{gap:6px}
+ .controls button{padding:5px 10px}
+ input[type=number]{width:66px;padding:6px}
+ .controls #save{margin-left:0}
+ canvas{height:167px}
+ th,td{font-size:11px}
+ .line #status{font-size:13px}
+}
+</style>
+<script type="module" src="./check.mjs"></script>
+</head>
+<body>
+<header><a href="../">←　Physical AI</a><span>PHYSICS　 /　 REPRODUCTION</span><a href="#method">验证方法 ↓</a></header>
+<main>
+<section class="intro">
+<div class="over">PUSHT　 /　 WEBASSEMBLY</div>
+<h1>换到你的设备，结果还能复现吗？</h1>
+<p>让浏览器从 300 个初始状态出发，每次推动前重新规划，再用接触物理引擎逐步执行。全部跑完后，才读取 Python 评测表做对照。计算在本机进行。</p>
+<div class="line"><button id="run">开始本机复算 →</button><span id="status" class="muted" role="status">每个起点最多 300 步，覆盖率超过 95% 即成功。</span></div>
+</section>
+<section class="box">
+<div class="stats">
+<div><strong id="done">0 / 300</strong>已完成回合</div>
+<div><strong id="wins">—</strong>任务成功</div>
+<div><strong id="n">—</strong>累计控制步</div>
+<div><strong id="matches">—</strong>与 Python 一致</div>
+</div>
+<div class="row legend">
+<span>每列对应一个起点，越高表示用步越多</span>
+<div class="colors"><span><i></i>一致</span><span><i></i>有差异</span></div>
+</div>
+<canvas id="plot" aria-label="逐起点控制步数。可点击选中，也可在下方输入起点编号。"></canvas>
+<div class="row">
+<div class="line controls"><label>起点 <input id="seed" type="number" min="5000" max="5299" value="5000" step="1"></label>
+<button id="prev" aria-label="上一个起点">←</button><button id="next" aria-label="下一个起点">→</button></div>
+<button id="save" disabled>导出 CSV ↓</button></div>
+<p id="detail">复算完成后，点图中的任意一列即可核对这次操作的步数和末步覆盖率。</p>
+</section>
+<section class="explain" id="method">
+<div class="over">01　 /　 CLOSED LOOP</div>
+<h2>怎样判定复算一致？</h2>
+<p>两套程序都使用已知的积木位姿和推杆位置。浏览器读取从 206 条示范估计的 36 组局部响应参数，在每次推动前选择接触位置和推进距离。每个控制步推进 10 次刚体仿真，检测接触并计算积木与目标的重叠面积。</p>
+<p>逐回合比较三个量。成功与否和控制步数需完全相同，末步覆盖率的绝对差需小于百万分之一，覆盖率取值为 0 到 1。浏览器使用舍入后的模型参数，语言实现与浮点差异可能导致个别轨迹分叉。两组结果复用相同起点与拟合参数，这里检验实现的一致性。</p>
+<div class="links"><a href="../../push/scores.csv" download>Python 评测表 ↓</a><a href="../../push/responses.json" download>拟合系数 ↓</a><a href="../core.mjs" download>浏览器策略 ↓</a><a href="check.mjs" download>本页复算程序 ↓</a></div>
+</section>
+<section class="explain">
+<div class="over">02　 /　 FIXED ACTIONS</div>
+<h2>同样的指令会产生同样的运动吗？</h2>
+<p>另一次独立核对中，我们把 Python 策略输出的动作同时交给 Gym-PushT 和 WebAssembly。只比较两个仿真器的响应。标准转动惯量下使用 300 个起点，另外五档各取前 12 个起点，共检查 38,320 个控制步。</p>
+<p>推杆和积木的最大平面位置差约为 4.02 × 10⁻¹³ 个仿真单位。每步的接触点计数全部一致。两端使用同源 Chipmunk2D 引擎。这些数值衡量移植差异，不能代表真实机器人误差。</p>
+<details><summary>分转动惯量查看原始核对结果</summary>
+<table><thead><tr><th>转动惯量</th><th>回合</th><th>控制步</th><th>最大位置差</th><th>接触计数差异步数</th></tr></thead><tbody id="tbody"></tbody></table>
+<p class="muted" id="note"></p></details>
+<div class="links"><a href="verification.json" download>核对结果 ↓</a><a href="README.md" download>复现说明 ↓</a><a href="verify.py" download>Python 端 ↓</a><a href="verify.mjs" download>WASM 端 ↓</a><a href="engine.c" download>C 源码 ↓</a><a href="build.py" download>构建脚本 ↓</a><a href="NOTICE.txt">依赖与许可 ↗</a></div>
+</section>
+</main>
+<footer><a href="../">← 返回推块交互</a><a href="../../push/">策略实验室 →</a></footer>
+</body></html>

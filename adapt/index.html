@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>看起来一样，推起来也一样吗？｜Physical AI</title>
+<meta name="description" content="亲手推两块外观相同的积木，辨认哪一个更容易旋转。再看机器人如何从动作后果估计惯性并重新规划。">
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="../push/lab.css">
+<link rel="stylesheet" href="study.css">
+<script type="module" src="challenge.mjs"></script>
+<script type="module" src="results.mjs"></script>
+</head>
+<body>
+<header><a href="../#policy">←　Physical AI</a><span>INTERACTIVE PHYSICS　 /　 SYSTEM IDENTIFICATION</span><nav><a href="#compare">策略对照</a><a href="#results">实验结果</a></nav></header>
+<main>
+<section class="intro">
+<div class="over">主动探索　 /　 双物体盲测</div>
+<h1>看起来一样，<span>推起来也一样吗？</span></h1>
+<p>两块积木的外形、质量和重心相同，内部的质量分布不同。给它们相同的推杆动作，能看出哪一块更容易转动吗？</p>
+</section>
+<div id="blind" class="split">
+<article class="panel">
+<div class="head"><span>同一动作　 /　 两组响应</span><span id="status">正在载入物理引擎…</span></div>
+<div class="twins">
+<figure><canvas id="a" width="580" height="560" aria-label="甲积木与推杆"></canvas><figcaption><b>甲</b><span id="oa">等待试推</span></figcaption></figure>
+<figure><canvas id="b" width="580" height="560" aria-label="乙积木与推杆"></canvas><figcaption><b>乙</b><span id="ob">等待试推</span></figcaption></figure>
+</div>
+<div class="head footer"><span>⊕　重心　 ·　 虚线为起始轮廓</span><span id="count">试推 0 次</span></div>
+</article>
+<aside>
+<h2>哪一块的转动惯量更小？</h2>
+<p>先从正中推，再偏一点。每次都从原位出发，比较两块积木转过的角度。</p>
+<fieldset id="trial" disabled>
+<label for="arm">推杆偏移 <output id="lever">+30</output></label>
+<input id="arm" type="range" min="-50" max="50" value="30" step="1">
+<div class="buttons"><button id="middle">正中</button><button id="edge">偏右 30</button><button id="far">偏左 45</button></div>
+<button class="primary" id="probe">同时推一次 ↓</button>
+<div class="buttons" id="answer"><button disabled id="pickA">我选甲</button><button disabled id="pickB">我选乙</button><button id="refresh">换一对</button></div>
+</fieldset>
+<p id="guess" class="hint" aria-live="polite">两块积木都由浏览器实时模拟。拖动滑块改变推杆位置。</p>
+</aside>
+</div>
+<section class="theory">
+<div class="over">01　 /　 从动作中获取信息</div>
+<h2>哪一次推动更有信息量？</h2>
+<p>正中推动时，推力穿过重心，两块积木都只平移。把推杆挪到一侧，积木开始转动。现在，同样的推杆动作能暴露出单张静态图里看不到的差别。</p>
+<p>我们让机器人观察每一步推杆和积木的位置。只要平移与转角足够大，就可以估计积木的转动惯量。这里使用 <b>K = 转动惯量 / 质量</b>，单位是仿真长度的平方。质量固定为 1，因此 K 越小，受相同力矩时角加速度越大。</p>
+<details><summary>估计量、误差和盲测设置</summary>
+<p>在单一无摩擦接触、小幅运动和快速阻尼近似下，转角与质心位移的比值和力臂有关。设 r 为一步前后从质心指向推杆圆心的平均向量，Δc 为质心位移，Δθ 为弧度制的短程转角。</p>
+<p class="equation">K ≈ (rₓ Δcᵧ − rᵧ Δcₓ) / Δθ</p>
+<p>只接收位移大于 0.15、转角绝对值大于 0.005 且估计值在 (10, 10000) 内的样本，取当前回合内的中位数。推杆离开、滑动、多个接触或碰墙都可能破坏近似。中心点附近的动作经常无法提供足够的转动信息。</p>
+<p>盲测使用 Chipmunk2D 的 WebAssembly 版本。两块积木分别置于独立场景，受相同的位置指令控制，实际接触力可以不同。首轮从 300 和 3000 中随机分配，后续从五档中抽取不同参数。每次试推单独估计。这里的操作不计入下方独立评测。</p>
+<a href="../arena/physics/NOTICE.txt">物理引擎许可 ↗</a></details>
+</section>
+<section id="compare" class="full">
+<div class="over">02　 /　 闭环重放</div>
+<h2>根据刚才那一推，<span>机器人怎样改变下一推？</span></h2>
+<p>白色推杆最多有 300 步。T 形积木覆盖虚线目标区域的比例须超过 95%。固定策略始终使用原先的参数。在线策略从同一初值出发，根据动作后果更新 K，在下一次规划时使用它。</p>
+<div class="split">
+<article class="panel" id="views">
+<div class="twins">
+<figure><select id="left" aria-label="左侧策略"></select><canvas id="l" width="650" height="650" aria-label="左侧推块回放"></canvas><figcaption><b id="cl">—</b><span id="sl"></span></figcaption></figure>
+<figure><select id="right" aria-label="右侧策略"></select><canvas id="r" width="650" height="650" aria-label="右侧推块回放"></canvas><figcaption><b id="cr">—</b><span id="sr"></span></figcaption></figure>
+</div>
+<div class="head estimates"><span>策略采用的 K 估计值</span><b id="real">真实 K　—</b></div>
+<canvas id="plot" width="1260" height="154" aria-label="左右策略的惯量估计与真实值"></canvas>
+<div class="head"><span id="kl">—</span><span id="kr">—</span></div>
+<fieldset id="time" disabled>
+<div class="controls"><button id="play">播放</button><input type="range" id="track" min="0" max="300" value="0" aria-label="回放步数"><output id="tick">0 / 300</output>
+<select id="speed" aria-label="回放速度"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select></div>
+</fieldset>
+<div id="notice" role="status">正在加载轨迹…</div>
+</article>
+<aside>
+<div class="over">试着只改一个条件</div>
+<div class="modes">
+<button data-i="0">同样 44 个位置，实时估计有什么用？</button>
+<button data-i="1">都能估计，增加 8 个位置会怎样？</button>
+<button data-i="2">如果提前选好一个通用参数呢？</button>
+<button data-i="3">如果一开始就知道真实值呢？</button>
+</div>
+<label for="level">积木的真实 K</label>
+<select id="level" class="wide"><option value="150">150　·　易转动</option><option value="300">300</option><option value="750">750</option><option value="1500">1500</option><option value="3000">3000　·　原环境</option><option value="0">连续随机　·　新起点</option></select>
+<div class="head steps"><button id="prev" aria-label="上一组">←</button><label for="seed">初态 <input id="seed" type="number" min="7300" max="7399" value="7300"></label><button id="next" aria-label="下一组">→</button></div>
+<fieldset id="jump" disabled>
+<div class="buttons"><button id="measure">首次估计</button><button id="plan">重新规划</button><button id="end">看结果</button></div>
+<p id="caption" class="hint"></p>
+<div class="head"><button id="copy">复制此刻 ↗</button><button id="loss">找右侧较慢的回合</button></div>
+</fieldset>
+</aside>
+</div>
+<p class="fine">图中橙线与绿线分别显示两侧策略在该步可用的参数，虚线是真实值。纵轴采用对数尺度。已规划的动作序列会执行完，更新参数不会立即改变推杆轨迹。每侧完成后保持最后一帧。轨迹来自下方实验，画面按记录重绘。</p>
+</section>
+<section id="results">
+<div class="over">03　 /　 实验结果</div>
+<h2>估计得准，还需要推得准</h2>
+<p>初版控制器有 36 个候选位置。在容易转动的积木上，轻微偏心就可能造成大幅转动。为此我们在靠近重心轴线的位置增加 8 个选项，便于做接近平移的小幅调整。</p>
+<div class="geometry panel"><canvas id="sites" width="450" height="460" aria-label="36 个原有和 8 个新增候选推动位置"></canvas><div><b>同一个外形，更多选择</b><p>浅灰是原有的 36 个候选点，绿色是新增的 8 个。箭头标出更接近重心轴线的推动方向。</p><button id="toggle" aria-pressed="true">隐藏新增位置</button></div></div>
+<div id="table"></div>
+<noscript>请启用 JavaScript 查看仿真数据。</noscript>
+<div id="takeaway">
+<h3>为什么还要比较校准组？</h3>
+<p>原来的 36 个候选位置下，在线组的 K 估计相当接近真实值，但五档合计只成功 433 次，低于固定组的 444 次。知道积木有多容易转动，如果缺少合适的推动位置，仍可能反复修正。<a href="?k=150&amp;seed=7303&amp;l=base36&amp;r=learn36&amp;step=267#compare">看一次反例 ↑</a></p>
+<p>改为 44 个候选位置后，固定组在 500 回合里成功 468 次，在线组成功 500 次。提前在开发集上选一个更合适的常量，也能成功 492 次。这使在线估计相对校准组的优势缩小到 8 次，平均少用 5.92 步。</p>
+<p>再换 100 个新起点，每个起点单独随机生成 K。校准组和在线组都全部完成，平均耗时分别为 98.72 和 93.58 步。这里主要看到的是动作效率上的差异。</p>
+</div>
+<details><summary>评测设计、对照条件与限制</summary>
+<p>测试修改 Gym-PushT 的一个物理参数。按原环境完成重置后，设置质量为 1 的积木的转动惯量。五档各用一遍相同的 100 个初始状态（7300–7399），所有策略共用相同的位置与朝向。另以新起点 7400–7499，分别独立生成一个按对数均匀抽取的 K，范围 150 至 3000。每个策略测 600 回合，共 3,600 回合。五档不是 500 个独立起点。</p>
+<p>底层控制器是 <a href="../push/refine.py">解析规划器</a>。输入为推杆位置和积木的精确平面位姿，已知质量、形状、重心、目标和推杆动力学。每个控制步可读取状态。除了已知参数对照外，策略看不到真实 K、覆盖率、接触冲量或后续状态。在线估计不会额外停下来试推，所用动作全部计入预算。</p>
+<p>固定组把 K 设为原环境的 3000。在线组从 3000 开始，每回合清空历史。校准组在 30 个开发起点（7100–7129）和五档真实 K 上，对同样五个候选常量各测 150 回合，选出平均步数最少的 1500，在测试时不再改变。已知组从第一步就得到真实 K，仅作比较，并非最优上限。</p>
+<p>主指标是 300 步内覆盖率严格超过 95% 的回合数。平均步数把每次超时按 300 步计。对照只改变候选位置与参数来源。这里检验二维刚体和理想位姿观测下的在线系统辨识。它不代表在真实摩擦、视觉噪声、不同几何体或实体机器人上同样有效。</p>
+<p>将五档条件下的同一起点捆绑重采样 10,000 次，44 点在线组相对校准组的成功率差为 +1.6 个百分点，探索性 95% 百分位区间为 +0.4 至 +3.2 个百分点，平均节省步数的区间为 2.64 至 9.47 步。只反映起点抽样波动。</p>
+<p>44 点在线组有 10 个起点在至少一档条件下，仅凭开局的三步停顿就获得了可用于估计的位移和转角，可能来自重置后的接触。将这些起点整体剔除做敏感性分析，44 点固定、校准、在线三组分别成功 420、442、450 次，均以 450 次为分母。主表保留全部回合。</p>
+</details>
+</section>
+<section id="reproduce">
+<div class="over">04　 /　 复现</div>
+<h2>检查每一次推动</h2>
+<p>将下方三个 Python 文件放进同一空目录，使用 Python 3.12 及<a href="../push/requirements.txt">指定环境</a>中的 NumPy、Gym-PushT、Gymnasium、Pymunk、Shapely、Pygame 和 OpenCV。运行 <code>python identify.py</code>，完成后运行 <code>python verify.py</code>。所有策略的逐回合结果和二进制回放会在本地重新生成。</p>
+<div class="links">
+<a download href="identify.py">identify.py ↓</a><a download href="../push/refine.py">refine.py ↓</a><a download href="verify.py">verify.py ↓</a>
+<a download href="episodes.csv">3,600 回合 ↓</a><a download href="calibration.csv">750 回合校准摘要 ↓</a>
+</div>
+<p class="fine">浏览器回放以仿真坐标的 1/32、角度 0.0001 弧度、覆盖率 1/60000、K 值 0.2 为量化步长。结果表读取逐回合记录，其中覆盖率保留九位小数。复算结果可能随依赖版本和平台有所不同。</p></section>
+</main>
+<footer><a href="../arena/">←　自己控制推杆</a><a href="../push/">训练分布实验</a><a href="../#policy">回到策略学习 ↑</a></footer>
+</body></html>

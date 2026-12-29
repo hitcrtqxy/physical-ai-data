@@ -1,0 +1,63 @@
+body{width:min(91%,1000px)}
+.hero p,#verdict,.part>p{max-width:810px}
+#cases{justify-content:flex-start;margin-bottom:14px}
+#cases label{font-size:14px;color:var(--sub)}
+#seed{font:15px var(--mono);color:var(--f);padding:8px}
+.tools{flex-wrap:wrap}button{font-size:14px}
+.pair,.columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+article,.plot,.local{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+article h2,.stats,.transport{display:flex;justify-content:space-between;align-items:center;gap:8px}
+article h2,.stats{font-size:16px;padding:15px 5%}
+article b,.stats strong,#clock,.scores b,.number strong{font:600 18px var(--mono);color:var(--a)}
+article:first-child b,article:first-child strong,.stats span:nth-child(2){color:var(--b)}
+.stats{color:var(--sub);font-size:14px}
+.transport{gap:18px;margin:18px 0;display:grid;grid-template-columns:auto 1fr auto}
+.transport .tools{justify-content:start}
+#clock{font-size:14px;color:var(--sub);width:96px;text-align:right}
+#verdict{margin:10px 0}
+#run,#train{border:none;background:var(--a);color:var(--bg);font-weight:bold;padding:9px 16px;border-radius:7px}
+#run:hover,#train:hover{background:white}
+.part{margin:58px 0 10px;padding:42px 0 20px;border-top:1px solid var(--line)}
+.part h2{font-size:clamp(24px,3.2vw,36px);line-height:1.36;margin:12px 0 20px;letter-spacing:-.03em}
+.columns{gap:5%;grid-template-columns:1.3fr 1fr}p+p{margin-top:15px}
+.number{padding:24px 9%;border-left:2px solid var(--a);background:linear-gradient(90deg,#70efd013,transparent)}
+.number strong{font-size:56px}.number small{font-size:24px}
+p strong{color:var(--f)}
+.scores{padding:26px 0 32px}
+.scores div{display:grid;grid-template-columns:6em 1fr 4em;align-items:center;margin:9px 0;gap:10px}
+.scores b{text-align:right;font-size:21px}
+.scores span,.scores i{background:var(--card);height:15px;border-radius:4px;display:block}.scores i{background:var(--a)}.scores div:first-child i{background:var(--sub)}.scores div:last-child i{background:var(--c)}
+.scores div:first-child b{color:var(--sub)}.scores div:last-child b{color:var(--c)}
+.plot,.local{padding:4%;margin:32px 0}
+.plot .stats{padding:0;color:var(--a)}
+.plot canvas{cursor:crosshair;height:160px}
+.plot .tools{margin:20px 0 0;justify-content:flex-start}
+#res{font-size:14px;color:var(--sub);margin-left:auto}
+.local{background:linear-gradient(130deg,#103534,#0b1924)}
+#train{padding:13px 20px;margin:22px 0 12px}
+progress{display:block;width:100%;accent-color:var(--a);height:10px;margin-bottom:10px}
+details{margin:20px 0;padding-top:18px;border-top:1px solid var(--line)}
+summary{color:var(--a)}details p,#result{font-size:14px;margin-top:12px}
+@media(max-width:730px){
+.pair{gap:6px}article h2,.stats{font-size:13px;flex-direction:column;gap:4px;padding:10px 2px}
+article b,.stats strong{font-size:16px}
+#cases{gap:6px}#cases label{width:100%}
+.tools button{padding:7px 8px;font-size:13px}
+.transport{grid-template-columns:1fr auto;gap:12px}.transport .tools{grid-column:span 2}
+.columns{display:block}.columns p,.number{margin-top:14px}#res{width:100%}.plot .stats{flex-direction:row;font-size:12px}.part{margin-top:38px;padding-top:30px}
+}
+.pickers{margin:20px 0;justify-content:flex-start}
+.pickers label{font-size:14px;color:var(--sub)}
+.pickers select{font-size:15px;color:var(--f);height:36px}
+#watch{background:var(--a);color:#052c24;font-weight:bold}
+#time{font:14px var(--mono);color:var(--sub)}
+#deep{display:inline-block;margin-top:12px;font-size:14px}
+.ablate{border-top:1px solid var(--line);padding-top:42px;margin:55px 0}
+.ablate .tools{margin:22px 0;justify-content:start}
+.ablate p{max-width:810px}
+.splitbar{display:grid;grid-template-columns:287fr 95fr 218fr;margin:21px 0;gap:3px}
+.splitbar span{font-size:14px;text-align:center;background:var(--a);color:var(--bg);font-weight:600;padding:10px 0;border-radius:3px}
+.splitbar span+span{background:#a9bbc8}.splitbar span:last-child{background:var(--b)}
+#compare{scroll-margin-top:20px}
+@media(max-width:500px){.splitbar span{font-size:12px}.pickers select{font-size:13px}#baseid,#newid{font-size:11px}.ablate .tools a{font-size:14px;display:block;width:100%}}
+.tools.launch{margin-top:14px;font-size:14px}.launch #deep{margin:0}

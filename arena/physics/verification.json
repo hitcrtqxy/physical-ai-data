@@ -1,0 +1,104 @@
+{
+  "150": {
+    "runs": 12,
+    "steps": 2760,
+    "initMax": 0,
+    "maxAngle": 4.6629367034256575e-15,
+    "ctDiff": 0,
+    "peakImpulseError": 1.0492654612930292e-11,
+    "peakPointError": 2.8421709430404007e-13,
+    "pusherSteps": 395,
+    "wallSteps": 0,
+    "worst": [
+      5008,
+      129
+    ],
+    "worstError": 3.7057375295732124e-13,
+    "p99": 2.8421709430404007e-13
+  },
+  "300": {
+    "runs": 12,
+    "steps": 2513,
+    "initMax": 0,
+    "maxAngle": 6.217248937900877e-15,
+    "ctDiff": 0,
+    "peakImpulseError": 6.915300366811402e-12,
+    "peakPointError": 5.240704272917405e-13,
+    "pusherSteps": 377,
+    "wallSteps": 0,
+    "worst": [
+      5007,
+      149
+    ],
+    "worstError": 2.2737367544323206e-13,
+    "p99": 1.797546735911271e-13
+  },
+  "500": {
+    "runs": 12,
+    "steps": 1816,
+    "initMax": 0,
+    "maxAngle": 1.6653345369377348e-15,
+    "ctDiff": 0,
+    "peakImpulseError": 3.779125595109386e-12,
+    "peakPointError": 1.6077746776921858e-13,
+    "pusherSteps": 274,
+    "wallSteps": 0,
+    "worst": [
+      5008,
+      112
+    ],
+    "worstError": 1.7288250917028502e-13,
+    "p99": 1.5305558938321453e-13
+  },
+  "750": {
+    "runs": 12,
+    "steps": 1537,
+    "initMax": 0,
+    "maxAngle": 1.3322676295501878e-15,
+    "ctDiff": 0,
+    "peakImpulseError": 1.892126076324216e-12,
+    "peakPointError": 1.2710574864626038e-13,
+    "pusherSteps": 235,
+    "wallSteps": 0,
+    "worst": [
+      5011,
+      50
+    ],
+    "worstError": 6.355287432313019e-14,
+    "p99": 5.684341886080802e-14
+  },
+  "1500": {
+    "runs": 12,
+    "steps": 1032,
+    "initMax": 0,
+    "maxAngle": 5.551115123125783e-16,
+    "ctDiff": 0,
+    "peakImpulseError": 2.747366573565744e-12,
+    "peakPointError": 8.038873388460929e-14,
+    "pusherSteps": 171,
+    "wallSteps": 0,
+    "worst": [
+      5003,
+      37
+    ],
+    "worstError": 6.355287432313019e-14,
+    "p99": 6.355287432313019e-14
+  },
+  "3000": {
+    "runs": 300,
+    "steps": 28662,
+    "initMax": 5.684341886080802e-14,
+    "maxAngle": 2.6645352591003757e-15,
+    "ctDiff": 0,
+    "peakImpulseError": 1.6630659151086443e-11,
+    "peakPointError": 3.4576501834057003e-13,
+    "pusherSteps": 5448,
+    "wallSteps": 328,
+    "worst": [
+      5181,
+      55
+    ],
+    "worstError": 4.0194366942304643e-13,
+    "p99": 1.4210854715202004e-13
+  }
+}
