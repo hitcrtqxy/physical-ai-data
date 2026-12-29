@@ -8,10 +8,24 @@
 <link rel="icon" href="../mark.svg">
 <script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed')</script>
 <link rel="stylesheet" href="lab.css">
-<script type="module" src="app.mjs"></script></head>
+<script type="module" src="app.mjs?ready=1"></script><link rel="preload" href="../lib/three.module.js" as="fetch" crossorigin="anonymous"><link rel="modulepreload" href="scene.mjs"><link rel="modulepreload" href="cloth.mjs"><style>
+[aria-busy="true"][inert]{opacity:.45;pointer-events:none}
+#preparing{position:sticky;z-index:20;top:10px;margin:0 0 -40px;pointer-events:none;text-align:center;height:40px}
+#preparing span{background:#0b1924f5;border:1px solid #30545d;border-radius:10px;padding:9px 15px;line-height:40px;color:#73efdb;font-size:14px}
+</style><script>
+window.labReady=()=>{
+ const area=document.querySelector('[inert][aria-busy=true]')
+ if(area){area.inert=false;area.removeAttribute('aria-busy')}
+ document.querySelector('#preparing')?.remove()
+}
+setTimeout(()=>{let tip=document.querySelector('#preparing span');if(tip){
+ tip.textContent='仍在载入，点此重试 ↻'
+ tip.style.pointerEvents='auto';tip.style.cursor='pointer';tip.onclick=()=>location.reload()
+}},20000)
+</script></head>
 <body>
 <header><a target="_top" href="../#grip">←　Physical AI</a><span>02　 /　 SOFT MANIPULATION</span><a target="_top" href="../#umi">看双夹具折衣 ↗</a></header>
-<main>
+<div id="preparing" role="status"><span>正在载入柔性仿真…</span></div><main inert aria-busy="true">
 <section class="intro">
  <div class="kicker">柔性操作　 /　 接触与缓冲</div>
  <h1>用一块布，接住落球。</h1>

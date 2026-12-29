@@ -406,5 +406,5 @@ new ResizeObserver(()=>{
  dirty=true
 }).observe(document.body)
 new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(!visible)suspend();else dirty=true},{rootMargin:'120px'}).observe(document.body)
-configure();paint();requestAnimationFrame(update)
+configure();paint();requestAnimationFrame(update);window.labReady?.()
 

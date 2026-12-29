@@ -327,4 +327,4 @@ async function init(){
  if(/^([0-9]|1[0-7])$/.test(q.get('pin'))){$('pin').value=+q.get('pin');draw()}
  await loading
 }
-init().catch(e=>{$('record').textContent='读取失败，请刷新重试';$('answer').textContent='暂时无法打开这份数据';console.error(e)})
+init().finally(()=>window.labReady?.()).catch(e=>{$('record').textContent='读取失败，请刷新重试';$('answer').textContent='暂时无法打开这份数据';console.error(e)})

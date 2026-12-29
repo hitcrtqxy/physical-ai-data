@@ -315,7 +315,7 @@ async function full(){
  if(location.hash==='#results')$('results').scrollIntoView()
 }
 const embed=query.has('embed')
-;(embed?preview():full()).catch(e=>{
+;(embed?preview():full()).finally(()=>window.labReady?.()).catch(e=>{
  if(embed)$('preview').innerHTML='<img src="cover.webp" style="width:100%;height:100%;object-fit:contain" alt="双机械臂交接">'
  else put('setting','加载失败，请刷新页面或查看下方的实验数据。')
  console.error(e)

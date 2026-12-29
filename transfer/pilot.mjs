@@ -75,6 +75,7 @@ async function boot(){
  document.addEventListener('visibilitychange',schedule)
  new IntersectionObserver(([e])=>{visible=e.isIntersecting;schedule()}).observe(document.querySelector('article'))
  await model(88,!reduced)
+ for(const key of ["which","model","pause"])$(key).disabled=false
  path('timing',0).catch(()=>{})
 }
 boot().catch(e=>{set('result','无法载入回放。请打开并排对照页。');console.error(e)})

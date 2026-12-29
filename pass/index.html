@@ -3,12 +3,26 @@
 <base target="_top"><title>把瓶子交给另一只手 ｜ Physical AI</title>
 <link rel="icon" href="../mark.svg">
 <script>if(new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed')</script>
-<link rel="stylesheet" href="deck.css"><script type=module src="pass.mjs"></script></head>
+<link rel="stylesheet" href="deck.css"><script type=module src="pass.mjs?ready=1"></script><link rel="preload" href="../lib/three.module.js" as="fetch" crossorigin="anonymous"><link rel="modulepreload" href="view.mjs"><link rel="preload" href="../hand-motion.json" as="fetch" crossorigin="anonymous"><link rel="preload" href="poses.json" as="fetch" crossorigin="anonymous"><link rel="preload" href="../data/hand/bottle.json" as="fetch" crossorigin="anonymous"><style>
+[aria-busy="true"][inert]{opacity:.45;pointer-events:none}
+#preparing{position:sticky;z-index:20;top:10px;margin:0 0 -40px;pointer-events:none;text-align:center;height:40px}
+#preparing span{background:#0b1924f5;border:1px solid #30545d;border-radius:10px;padding:9px 15px;line-height:40px;color:#73efdb;font-size:14px}
+</style><script>
+window.labReady=()=>{
+ const area=document.querySelector('[inert][aria-busy=true]')
+ if(area){area.inert=false;area.removeAttribute('aria-busy')}
+ document.querySelector('#preparing')?.remove()
+}
+setTimeout(()=>{let tip=document.querySelector('#preparing span');if(tip){
+ tip.textContent='仍在载入，点此重试 ↻'
+ tip.style.pointerEvents='auto';tip.style.cursor='pointer';tip.onclick=()=>location.reload()
+}},20000)
+</script></head>
 <body>
 <header><a href="../#grip">←　Physical AI</a><span>02　 /　 HANDOVER</span><a href="../transfer/">看双臂机器人 ↗</a></header>
 <main>
 <div class="intro"><small>虚实交互　 /　 HAND × HO-Cap</small><h1>一只手递，另一只手接。</h1><p>拿走瓶子的后续轨迹，只凭两只手的动作，它还会到达原来的位置吗？</p></div>
-<div id="lab">
+<div id="preparing" role="status"><span>正在载入双手轨迹…</span></div><div id="lab" inert aria-busy="true">
 <div class="screen">
 <div class="stage">
 <canvas id="space" aria-label="三维双手与瓶子。拖动旋转视角，在接管模式下可拖动两只手。"></canvas>

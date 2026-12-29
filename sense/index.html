@@ -2,9 +2,23 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>夹爪里的物体正在滑动吗？ · Physical AI</title><meta name="description" content="从 UR5 的 18 个触觉单元中读出法向与切向信号，判断物体是否正在滑动。回看三种物体的 90 次抓取，切换模型，检验漏报和误报。">
 <link rel="icon" href="../mark.svg"><link rel="stylesheet" href="touch.css">
-<script type="module" src="touch.mjs"></script></head><body>
+<script type="module" src="touch.mjs?ready=1"></script><link rel="preload" href="trials.json" as="fetch" crossorigin="anonymous"><link rel="preload" href="scores.bin" as="fetch" crossorigin="anonymous"><style>
+[aria-busy="true"][inert]{opacity:.45;pointer-events:none}
+#preparing{position:sticky;z-index:20;top:10px;margin:0 0 -40px;pointer-events:none;text-align:center;height:40px}
+#preparing span{background:#0b1924f5;border:1px solid #30545d;border-radius:10px;padding:9px 15px;line-height:40px;color:#73efdb;font-size:14px}
+</style><script>
+window.labReady=()=>{
+ const area=document.querySelector('[inert][aria-busy=true]')
+ if(area){area.inert=false;area.removeAttribute('aria-busy')}
+ document.querySelector('#preparing')?.remove()
+}
+setTimeout(()=>{let tip=document.querySelector('#preparing span');if(tip){
+ tip.textContent='仍在载入，点此重试 ↻'
+ tip.style.pointerEvents='auto';tip.style.cursor='pointer';tip.onclick=()=>location.reload()
+}},20000)
+</script></head><body>
 <header><a href="../#experiment">←　Physical AI</a><small>04　 /　 TACTILE SENSING</small><a href="#validation">测试结果 ↓</a></header>
-<main>
+<div id="preparing" role="status"><span>正在载入触觉记录…</span></div><main inert aria-busy="true">
 <div class="eyebrow">真实机器人记录　 /　 UR5 × uSkin</div>
 <h1>夹爪里的物体正在滑动吗？</h1>
 <p class="intro">试着只看垂直按压的信号，再加上沿表面的拉扯。它们在同一时刻给出的判断可能不同。</p>

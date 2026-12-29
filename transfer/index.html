@@ -7,10 +7,24 @@
 <link rel="icon" href="../mark.svg">
 <link rel="stylesheet" href="transfer.css">
 <script>if(new URLSearchParams(location.search).has('embed')) document.documentElement.className='embed'</script>
-<script type="module" src="transfer.mjs"></script>
-</head>
+<script type="module" src="transfer.mjs?ready=1"></script>
+<link rel="preload" href="../lib/three.module.js" as="fetch" crossorigin="anonymous"><link rel="modulepreload" href="traces.mjs"><link rel="preload" href="results.csv" as="fetch" crossorigin="anonymous"><link rel="preload" href="timing.csv" as="fetch" crossorigin="anonymous"><style>
+[aria-busy="true"][inert]{opacity:.45;pointer-events:none}
+#preparing{position:sticky;z-index:20;top:10px;margin:0 0 -40px;pointer-events:none;text-align:center;height:40px}
+#preparing span{background:#0b1924f5;border:1px solid #30545d;border-radius:10px;padding:9px 15px;line-height:40px;color:#73efdb;font-size:14px}
+</style><script>
+window.labReady=()=>{
+ const area=document.querySelector('[inert][aria-busy=true]')
+ if(area){area.inert=false;area.removeAttribute('aria-busy')}
+ document.querySelector('#preparing')?.remove()
+}
+setTimeout(()=>{let tip=document.querySelector('#preparing span');if(tip){
+ tip.textContent='仍在载入，点此重试 ↻'
+ tip.style.pointerEvents='auto';tip.style.cursor='pointer';tip.onclick=()=>location.reload()
+}},20000)
+</script><style>.embed #preparing{display:none}</style></head>
 <body><div id="preview"><canvas class="stage" aria-label="机械臂交接，拖动旋转"></canvas><button id="toggle" aria-label="暂停或播放交接">暂停 Ⅱ</button></div>
-<main>
+<div id="preparing" role="status"><span>正在载入双臂轨迹…</span></div><main inert aria-busy="true">
 <header><a href="../#policy">←　Physical AI</a><small>05　 /　 BIMANUAL CONTROL</small><a href="#results">查看结果 ↓</a></header>
 <div class="lead"><small>三维刚体仿真　 /　 MuJoCo</small>
 <h1>双臂怎样接稳一根棒？</h1>

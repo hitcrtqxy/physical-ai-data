@@ -21,11 +21,11 @@ a{color:var(--a);text-decoration:none}
 a:hover{color:white}
 #info b{color:var(--g);font-weight:500}
 @media(max-width:520px){section{padding:10px}button,select{font-size:12px;padding:6px}article{aspect-ratio:1.46}article .bar{top:6px;left:6px;right:6px;font-size:11px}#info,#force,#pause{font-size:11px}#force{left:5px}p{font-size:13px;min-height:4.6em}}
-</style></head>
+</style><link rel="modulepreload" href="../lib/three.module.js"><link rel="modulepreload" href="traces.mjs"></head>
 <body><main>
-<article><canvas aria-label="双臂交接，可拖动改变视角"></canvas><div class="bar"><span id="phase">反馈策略 · 示范</span><span id="clock">3.52 s</span></div><span id="force">左爪受力</span><button id="pause">暂停 Ⅱ</button></article>
+<article><canvas aria-label="双臂交接，可拖动改变视角"></canvas><div class="bar"><span id="phase">反馈策略 · 示范</span><span id="clock">3.52 s</span></div><span id="force">左爪受力</span><button id="pause" disabled>载入中</button></article>
 <section>
-<div class="bar"><select id="which" aria-label="左臂延迟"><option value="0">延迟 360 ms</option><option value="1">延迟 41 ms</option><option value="2">延迟 135 ms</option><option value="3">延迟 722 ms</option></select><button id="go" disabled>你来松爪</button><button id="model">看策略</button></div>
+<div class="bar"><select disabled id="which" aria-label="左臂延迟"><option value="0">延迟 360 ms</option><option value="1">延迟 41 ms</option><option value="2">延迟 135 ms</option><option value="3">延迟 722 ms</option></select><button id="go" disabled>你来松爪</button><button id="model" disabled>看策略</button></div>
 <p id="result" aria-live="polite">观察绿色左爪的受力。点「你来松爪」，在慢放中等对方接稳，再按一次松开蓝色右爪。</p>
 <div id="info" class="bar"><span>四组起点 · <b>40 毫秒</b>一档</span><a id="more" href="./" target="_top">同局并排看 ↗</a></div>
-</section></main><script type="module" src="pilot.mjs"></script></body></html>
+</section></main><script type="module" src="pilot.mjs?ready=1"></script></body></html>

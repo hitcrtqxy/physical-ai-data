@@ -220,7 +220,7 @@ async function start(){
  src=source(h,d);view=studio(el,b)
  template=src.control[160].map(hand=>hand.map(p=>new V(...p).applyMatrix4(src.ref[160].clone().invert()).toArray()))
  ready=true
- window.readyForInput=true;addEventListener('message',e=>{if(parent===window||e.source!==parent||e.origin!==location.origin)return;if(e.data?.type==='change-live')switchMode('coach');if(e.data?.type==='change-source')switchMode('source')})
+ window.labReady?.();window.readyForInput=true;addEventListener('message',e=>{if(parent===window||e.source!==parent||e.origin!==location.origin)return;if(e.data?.type==='change-live')switchMode('coach');if(e.data?.type==='change-source')switchMode('source')})
  recalc(d.switch)
  update()
  if(q.get('mode')==='live')switchMode('coach')
@@ -230,5 +230,5 @@ async function start(){
  }).observe($('lab'))
  document.addEventListener('visibilitychange',()=>{if(on&&current())requestAnimationFrame(render)})
 }
-start().catch(e=>{console.error(e);$('lost').hidden=false;$('movie').controls=true})
+start().catch(e=>{window.labReady?.();console.error(e);$('lost').hidden=false;$('movie').controls=true})
 
