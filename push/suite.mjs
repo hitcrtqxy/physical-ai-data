@@ -31,7 +31,11 @@ async function init(){
    for(const b of document.querySelectorAll('[data-train]')){
      const id=b.dataset.train
      b.setAttribute('aria-pressed',id===l.slice(5))
-     b.onclick=()=>select('wide-'+id,'mixed-'+id,k,race.pos)
+     b.onclick=()=>{
+      // A second selection can arrive before the first pair has loaded.
+      const pending=$('compare').matches('[aria-busy="true"], .error')
+      select('wide-'+id,'mixed-'+id,k,pending?pos:race.pos)
+     }
    }
    if(k===5050)$('why').textContent=({
     '17':'同一起点。全域组在第 136 步、混合组在第 179 步到位。',
