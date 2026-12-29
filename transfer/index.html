@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双臂怎样接稳一根棒？ · Physical AI</title>
+<meta name="description" content="在 MuJoCo 三维仿真中，改变机械臂交接的时刻，观察一根自由运动的接力棒。比较五种控制方法，在逐帧接触记录里寻找成败原因。">
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="transfer.css">
+<script>if(new URLSearchParams(location.search).has('embed')) document.documentElement.className='embed'</script>
+<script type="module" src="transfer.mjs"></script>
+</head>
+<body><div id="preview"><canvas class="stage" aria-label="机械臂交接，拖动旋转"></canvas><button id="toggle" aria-label="暂停或播放交接">暂停 Ⅱ</button></div>
+<main>
+<header><a href="../#policy">←　Physical AI</a><small>05　 /　 BIMANUAL CONTROL</small><a href="#results">查看结果 ↓</a></header>
+<div class="lead"><small>三维刚体仿真　 /　 MuJoCo</small>
+<h1>双臂怎样接稳一根棒？</h1>
+<p>蓝色右臂从桌上夹起接力棒，绿色左臂要在空中接住它，再移到左侧。交接位置会偏移，接收臂也可能迟到。让出物体之前，右臂可以相信什么信号？</p></div>
+<div class="controls wrap" id="cases"><button data-case="delay">接收臂迟到</button><button data-case="space">交接点偏移</button><button data-case="wait">多等一会</button><button data-case="wide">超出预期</button><button data-case="manual">自己定时</button></div>
+<div class="env wrap"><label>回合 <select id="seed" aria-label="选择回合"></select></label><span id="setting">正在读取仿真数据…</span><button class="link" id="copy">复制对照链接</button></div>
+<section id="timing" hidden>
+<div class="wrap"><label>右臂何时开始张开？ <output id="when">3.28 s</output></label><button class="link" id="try">从交接前播放 ▷</button></div>
+<input type="range" aria-label="放行时刻" id="release" min="300" max="420" step="4" value="328">
+<div class="wrap note"><span>3.00 s</span><span>31 个放行时刻 · 每隔 40 ms</span><span>4.20 s</span></div>
+<p class="note">四个起点各预先运行 31 次独立仿真。拖动滑块只改变左图中的放行时刻，右图始终根据接触反馈决定。</p>
+</section>
+<div class="mobile-focus wrap"><button data-focus="both" aria-pressed="true">双图对比</button><button data-focus="a">放大左图</button><button data-focus="b">放大右图</button></div>
+<div class="pair" id="views"></div>
+<div class="transport">
+<button id="play" class="primary" disabled>播放 ▷</button>
+<input type="range" id="time" aria-label="同步播放" min="0" max="135" value="88">
+<output id="clock">3.56 s</output>
+<select id="speed" aria-label="倍速"><option value=".25">¼×</option><option selected value=".5">½×</option><option value="1">1×</option><option value="2">2×</option></select>
+</div>
+<div class="wrap views"><div class="wrap"><button id="start">从头看</button><button id="approach">接近</button><button id="handover">交接</button><button id="end">终点</button></div><div class="wrap"><button data-view="full">全景</button><button data-view="top">俯视</button><button data-view="macro">跟随棒</button></div></div>
+<p id="explain" role="status">载入本局对照中…</p>
+<div class="note key"><span>图中的高度由棒心到桌面的垂直距离给出。每条曲线取一只夹爪两侧法向力的较小值。纵轴 0–10 N，超过上限按 10 N 绘制。金线是放行指令，白线是当前时刻。</span><span>拖动模型改变视角 · 点击曲线定位</span></div>
+
+<section class="section" id="results">
+<small>01　 /　 配对测试</small><h2>能靠多等一会解决吗？</h2>
+<p>每种方法都运行相同的 200 局，分别随机改变起点、交接位置和接收臂的启动延迟。比较成功次数，同时看右臂在什么时候开始张开。</p>
+<div class="tab wrap"><button id="test">常规扰动</button><button id="wide">扩大扰动</button><span id="range"></span></div>
+<div class="summary" id="table"></div>
+<p id="reading"></p><p class="note">点击任一方法，与学习接触放行对照。平均时间从任务开始算到送出臂收到张开指令，含失败回合。所有回合均运行 5.44 秒。</p>
+<div class="chart">
+ <div class="wrap"><h3>接收臂越晚，放行也越晚吗？</h3><span class="note">横轴为接收臂的启动延迟，纵轴为送出臂的放行时刻</span></div>
+ <div class="legend wrap"><span>● 接触放行</span><span>┄ 保守等待</span><span>┄ 学习对准，定时放行</span></div>
+ <canvas id="scatter" tabindex="0" aria-label="启动延迟和放行时刻的对应关系，左右方向键逐局移动" role="slider"></canvas>
+ <div class="wrap focus-case"><output id="hover"></output><button id="compare">查看本局对照 ↑</button></div>
+ <p class="note">每个点代表一次仿真。点选或拖动查看对应回合，纵轴只记录张开指令发出的时间。更早放行并不保证交接成功。</p>
+</div>
+
+</section>
+<section class="section">
+<small>02　 /　 学到了什么</small><h2>对准位置，判断交接时机。</h2>
+<div class="cards"><article><small>WHERE　 /　 位置</small><h3>接收臂该去哪里？</h3>
+<p>用逆运动学生成 160 个目标位置和对应的五关节角。对位置做二次特征展开，用岭回归学习到达目标的关节配置。测试时在 2.32 秒读取一次棒的精确中心，预测接收姿态。固定点组始终前往名义交接点。</p></article>
+<article><small>WHEN　 /　 接触</small><h3>送出臂何时张开？</h3>
+<p>教师要求两只夹爪的四个接触面各自持续受力，并在空中连续满足 8 次判定。用 120 个教师回合的 6,715 个时刻训练逻辑回归，输入为过去 100 毫秒的最小法向力序列，输出是否开始放行。训练样本以回合为单位生成。</p></article></div>
+<p>测试中，“学习对准”在 3.27 秒放行，“保守等待”将时间延到 3.72 秒。“接触放行”用学到的判别器替代固定时刻。“解析教师”使用精确逆运动学和原接触规则，供独立比较。</p>
+<p>200 局中，接触放行有 191 局与教师同一时刻放行，另 9 局晚了一个控制周期（10 毫秒）。在本实验的理想条件下，直接使用解析规则也能完成任务。学习在这里演示了如何从示范复现交接时机，没有证据表明它优于已知规则。</p>
+</section>
+<section class="section" id="methods">
+<small>03　 /　 复核与边界</small><h2>从三维姿态回到原始记录</h2>
+<details open><summary>哪些过程由物理引擎计算？</summary>
+<p>两台五转动关节机械臂，各带两根可独立滑动的夹指。接力棒尺寸为 238 × 52 × 60 毫米，质量 95 克。棒以自由刚体建模，由接触、摩擦与重力决定运动，无绑定位姿或吸附。仿真步长 2 毫秒，控制间隔 10 毫秒。夹持反馈取每片指垫所受接触法向力之和。</p>
+<p>两臂的初始姿态与右臂取棒位置由程序设定，起点横向在 186–262 毫米、纵向在 −55 至 55 毫米间随机采样。夹爪放行是开始张开的指令，实际失去接触会有延迟。</p>
+<p>每个任务的最后 250 毫秒内，接收臂两片指垫受力均持续超过 1 N，送出臂不再双侧夹持，棒心高度超过 140 毫米且位置在目标区，桌面对棒的法向力低于 0.1 N。上述条件同时持续满足才计成功。目标区以桌面左侧目标点（−224, 0）毫米为中心，左右容差 37 毫米，前后容差 35 毫米。</p></details>
+<details><summary>学习成分与仿真假设</summary>
+<p>解析教师用 100 Hz 采样，四处法向力均超过 1 N、棒心高于 100 毫米并连续满足 8 个采样后放行。学生模型只观察力序列，逻辑回归概率达到 0.5 即发出指令。学习目标来自人工设置的教师，接近、抬升、搬运、撤离采用固定控制流程。性能相近不代表超越了教师。</p>
+<p>实验依赖已知几何、模拟接触力、精确棒心位置、固定朝向、重力补偿和简化的执行器。扰动来自主动改变的交接目标与接收臂启动延迟。未模拟相机、触觉噪声和真实关节限制，不能推断实机表现。未使用站内人手记录训练。三维回放每 40 毫秒取一帧，视觉外壳与简化碰撞体存在差别，判定采用完整控制频率。</p></details>
+<details><summary>数据与代码怎样复现？</summary>
+<p>将下方两个 Python 脚本放在同一个空目录。使用 Python 3.12、MuJoCo 3.3.7 和 NumPy 2.3.5，运行以下命令。数字是工作进程数。执行会重新训练、运行所有测试并覆盖同名输出。再将所得 CSV 与下方公开表比较。</p>
+<pre>python -m pip install mujoco==3.3.7 numpy==2.3.5
+python transfer.py 4
+python verify.py</pre>
+<p>核对脚本会检查逐局参数、前 2.32 秒轨迹与回放末尾的 6 帧。要验证完整的 100 Hz 成功判定，请运行全部仿真。</p>
+<p>训练种子为 41 与 1400–1519，测试为 12000–12099 与 13000–13099。二进制轨迹使用带符号 16 位小端整数。具体字段与缩放见 verify.py。CSV 中 shared 为首次共同夹持的测量时刻，confirm 为持续 8 次共同受力的确认时刻，release 为张开指令发出时刻。时刻均相对本回合起点。</p></details>
+<div class="wrap resources"><a href="results.csv" download>1,000 局对照 ↓</a><a href="timing.csv" download>124 次定时实验 ↓</a><a href="transfer.py" download>模型、训练与仿真 ↓</a><a href="verify.py" download>核对脚本 ↓</a><a href="https://mujoco.org/">MuJoCo ↗</a><a href="../lib/THREE-LICENSE.txt">Three.js 许可</a></div>
+</section>
+<footer><a href="../#grip">←　回到双手交互</a><a href="../#policy">策略学习 →</a></footer>
+</main>
+</body></html>

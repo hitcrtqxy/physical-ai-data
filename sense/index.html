@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>夹爪里的物体正在滑动吗？ · Physical AI</title><meta name="description" content="从 UR5 的 18 个触觉单元中读出法向与切向信号，判断物体是否正在滑动。回看三种物体的 90 次抓取，切换模型，检验漏报和误报。">
+<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="touch.css">
+<script type="module" src="touch.mjs"></script></head><body>
+<header><a href="../#experiment">←　Physical AI</a><small>04　 /　 TACTILE SENSING</small><a href="#validation">测试结果 ↓</a></header>
+<main>
+<div class="eyebrow">真实机器人记录　 /　 UR5 × uSkin</div>
+<h1>夹爪里的物体正在滑动吗？</h1>
+<p class="intro">试着只看垂直按压的信号，再加上沿表面的拉扯。它们在同一时刻给出的判断可能不同。</p>
+<div class="row presets"><button data-example="2-1-10-396">两个方向意见不一</button><button data-example="0-3-10-94">一帧看不出变化</button><button data-example="2-1-10-414">一次误报</button><button data-example="0-1-10-317">漏掉滑动</button><button id="share">复制这一刻 ↗</button></div>
+<section id="case">
+<div class="current">
+<div class="device">
+<div class="row top"><span id="record">正在读取触觉数据…</span><small id="time">—</small></div>
+<canvas id="pad" width="1440" height="760" aria-label="18 个触觉单元，点选查看该位置的传感器读数"></canvas>
+<div class="row keys"><span class="normal">●　按压变化</span><span class="shear">↗　沿表面变化</span><span>点击圆点查看读数</span></div>
+<div class="row phone"><label>触点 <select id="pin" aria-label="查看触觉单元"></select></label><div id="counts"></div></div>
+</div>
+<div class="readings">
+<div class="row"><span id="split"></span><span id="result" aria-live="polite"></span></div>
+<h2 id="answer">判断滑动</h2>
+<p id="why"></p>
+<div id="indicators"></div>
+<p class="foot">点选模型切换判定。分数越高越倾向滑动，未经概率校准。</p>
+<a class="rule" href="#episodes" id="ruleState">设定报警规则 ↓</a>
+</div></div>
+<div class="trace">
+<div class="row keys"><span class="mint">━　<span id="model">融合时序</span></span><span class="gold">┄　阈值 <b class="threshold">0.50</b></span><span>底部白带为人工滑动标注，橙带为规则报警</span></div>
+<canvas id="plot" width="2120" height="218" aria-label="上方是模型滑动分数，底部色带是人工标注"></canvas>
+<div class="row track"><button class="fill" id="play">播放 ▷</button><button id="prev" aria-label="前一点">‹</button><input type="range" min="0" max="665" id="seek" aria-label="操作时刻"><button id="next" aria-label="后一点">›</button><select id="speed" aria-label="播放速度"><option value=".25">¼ ×</option><option value=".5" selected>½ ×</option><option value="1">1 ×</option></select></div>
+<div class="row settings"><label>物体 <select id="object"><option value="0">焊锡丝卷</option><option value="1">刷子</option><option value="2" selected>螺丝刀</option></select></label>
+<label>摆位 <select id="pose"></select></label><label>抓取 <select id="exp"></select></label><span id="sourceIndex"></span>
+<button id="alarm">下次分歧 →</button></div>
+</div>
+</section>
+<p class="caption" id="alert" role="status">这里是触觉传感器的读数图。物体和夹爪的运动没有经过重建。圆点明暗显示法向信号相对起始基线的变化幅度，箭头显示两个切向通道的变化向量，长度采用非线性缩放。切向变化小于等于 175 计数时隐藏箭头以减少杂乱。读数单位为传感器计数。时间轴灰色阴影为不计分的抓取、释放和其他阶段。</p>
+<section class="block" id="validation">
+<div class="eyebrow">按物体测试　 /　 45 次抓取</div>
+<h2>多报一次，还是漏掉一次？</h2>
+<p class="intro">如果机器人准备在报警时调整抓力，漏报可能错过调整时机，误报则可能引起多余动作。拖动阈值，看同一批抓取中两种错误如何变化。</p>
+<div class="row options"><div class="row">
+<select id="scope" aria-label="筛选评测物体"><option value="-1">全部测试物体</option><option value="0">仅焊锡丝卷</option><option value="1">仅刷子</option><option value="2">仅螺丝刀</option></select>
+<select id="motion" aria-label="筛选机械臂状态"><option value="0">静止和运动</option><option value="1">仅运动中</option></select></div>
+<button id="reset">恢复默认对照 ↺</button></div>
+<div class="blockbox">
+<div class="row filter"><label for="cut">报警阈值</label><input type="range" min="0" max="100" step="1" value="50" id="cut"><output class="gold threshold">0.50</output></div>
+<div id="board" role="group" aria-label="测试集模型对比"></div>
+<div id="totals"></div>
+<div class="row"><button id="fail">回看一次漏报 ↑</button><button id="fp">回看一次误报 ↑</button><a href="#" id="download" download="UR5-slip.csv">导出当前评测 CSV ↓</a></div>
+</div>
+<p class="caption">每一行按采样时刻统计，使用单次达标判定。平衡准确率是滑动检出率和无滑动识别率的平均值。AP 衡量模型把滑动样本排在前面的能力，对所有判断阈值一起计算。上面的个案与这里的统计共用模型和阈值，物体及运动筛选只影响测试统计。</p>
+<div class="conclusion"><div><small>读数随时间怎样变化</small><h3>59.9% → 79.9%</h3><p>默认条件下，从当前幅值的摘要换到融合时序模型，平衡准确率提高约 20 个百分点。时序模型还使用了更多特征。</p></div>
+<div><small>两个方向一定更好吗？</small><h3>79.4% → 79.9%</h3><p>融合相比单看切向时序只提高约半个百分点。按抓取重采样，差值的 95% 区间为 −0.97 至 +2.00 个百分点，仍不能确定融合有稳定优势。</p></div></div>
+</section>
+<section class="block" id="episodes">
+<div class="eyebrow">从分数到动作　 /　 离线规则试验</div>
+<h2>夹爪要等几个读数才响应？</h2>
+<p class="intro">碰到一次高分就提醒，可能会频繁误报。要求连续几次都超出阈值，短暂的滑动又可能已经结束。用刚才的模型试试不同的等待时间。</p>
+<div class="blockbox">
+<div class="row" id="ruleHead"><span id="config"></span><a href="#validation">调整模型和阈值 ↑</a></div>
+<div class="row filter"><label for="window">连续达标次数</label><input type="range" min="1" max="12" value="3" id="window"><output for="window" id="duration"></output></div>
+<div class="metrics" id="eventmetrics"></div>
+<div class="row eventkeys"><span class="mint">●　200 ms 内覆盖</span><span class="gold">◒　之后才覆盖</span><span>○　全段漏掉</span></div>
+<div id="dots" role="group" aria-label="点选一个滑动片段返回回放"></div>
+<p id="explain"></p>
+<p class="foot">每个圆点对应一段连续的人工滑动标注，按物体、摆位、抓取和时间排列。点选圆点回看起始时刻。覆盖表示片段内报警至少亮起一次，若开始时已亮也算覆盖。持续报警能遮住多段滑动，请同时看误报。这里的 200 ms 供观察响应速度，没有测量实机反应。</p>
+<details><summary>怎样计数？</summary><p class="foot">触觉分数按约 30 Hz 回放。每一时刻只看截至当时的连续达标次数，一旦分数低于阈值就清零。每段抓取独立计算。规则可在未计分时刻运行，人工标签只参与评测。未滑误报比例指所有入选的未滑动时刻中，报警仍亮着的比例。上方物体和运动筛选同步作用于这里，剔除的时刻会分隔滑动片段。比较基准是同一模型、同一阈值和相同筛选下，单次达标就响应的规则。</p></details>
+</div></section>
+<section class="block" id="methods">
+<div class="eyebrow">方法和边界　 /　 真实记录 · 离线判断</div>
+<h2>怎样避免模型记住同一次抓取？</h2>
+<p>公开记录由 Zenha 等人采集。UR5 使用装有 uSkin 触觉阵列的夹爪，抓取三种物体，每种有三个摆位，每个摆位重复十次。这里重新训练了滑动分类器，没有向机械臂发出控制命令。</p>
+<div class="folds" id="folds"></div>
+<p>每次只用另两种物体各摆位的奇数次记录训练，合计 30 次抓取。当前物体的 15 次偶数抓取用于测试。三轮合计 45 次测试，其余奇数次记录参与开发。模型开发时已见过三种物体的奇数记录。没有第四种全新物体的外部验证。</p>
+<details><summary>标签、采样和特征</summary>
+<p>人工标注 1、5 表示感知到滑动，0、4 表示未感知到滑动。0 包括未持物或静止持物。2、3、6 分别是释放、抓取及其他事件，只展示原始信号，不计入评分。仅运动中只比较 4 和 5。</p>
+<p>原始频率约 180 Hz。前 24 帧的各通道中位数作为基线。自源索引 36 起每隔 6 帧评测一次，共展示 37,584 个时刻。每个预测都在原始频率下提取特征，只看当前和过去数据。播放使用原始时间戳。</p>
+<p>阵列排列按数据说明从左到右为 C6 到 C1，自上向下 SDA3 到 SDA1。原始 X、Y 是切向信号，Z 是法向信号。箭头使用屏幕右为 +X、上为 +Y 的示意坐标。箭头方向不能直接解读为物体移动方向，数值未经牛顿标定。</p></details>
+<details><summary>模型、评测和复算</summary>
+<p>当前幅值组以 18 个触点的法向与切向幅值为输入，分别计算最大值、均值、均方根及第四大值。时序组使用最近 6、18、54、108 帧的多尺度变化、相对强度与波动等统计量，每组 228 维特征。</p>
+<p>每组使用类别平衡的逻辑回归与 80 棵极端随机树，预测分数等权平均。融合时序再对两个方向的分数等权平均。数据不含物体名称、动作阶段、绝对时间或人工标注等输入特征。分数保留四位小数后比较。默认阈值为 0.50，达到阈值就报警。</p>
+<p>所有结果均针对这些记录中的时刻，较长记录权重更高。各物体、摆位内对整次抓取进行有放回的配对抽样，重复 10,000 次。区间描述固定模型的波动，不能外推到其他设备。滑动识别也不能直接推出提前预警能力或实际挽救抓取的成功率。</p>
+<div class="row resources"><a href="study.py" download>训练及导出程序 ↓</a><a href="verify.py" download>独立复算 ↓</a><a href="README.md">方法说明 ↗</a></div></details>
+<p class="caption">数据与标注 © 2021 CRISP，按 BSD-3-Clause 许可重新取样、计算和展示。出处 Zenha、Denoun、Coppola 与 Jamone，IROS 2021。页面中的模型、代码和指标为本项目独立实验。</p>
+<div class="row resources"><a href="https://github.com/ARQ-CRISP/slip_detection_dataset_2021/tree/a536ee3301af0566218782b00de334b6a6630979">原始数据 ↗</a><a href="https://doi.org/10.1109/IROS51168.2021.9636602">原论文 ↗</a><a href="NOTICE.txt">许可与声明 ↗</a></div>
+</section></main><footer><a href="../#experiment">←　回到触觉感知</a><a href="../#records">多模态操作样本 ↗</a></footer></body></html>

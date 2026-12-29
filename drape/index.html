@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080e13">
+<title>用一块布接住落球 · 柔性操作｜Physical AI</title>
+<meta name="description" content="捏合双手控制两侧夹具，在浏览器实时模拟布面与落球的相互作用。比较 16 种缓冲动作的冲击与触地风险。">
+<link rel="icon" href="../mark.svg">
+<script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed')</script>
+<link rel="stylesheet" href="lab.css">
+<script type="module" src="app.mjs"></script></head>
+<body>
+<header><a target="_top" href="../#grip">←　Physical AI</a><span>02　 /　 SOFT MANIPULATION</span><a target="_top" href="../#umi">看双夹具折衣 ↗</a></header>
+<main>
+<section class="intro">
+ <div class="kicker">柔性操作　 /　 接触与缓冲</div>
+ <h1>用一块布，接住落球。</h1>
+ <p>球落下时，双手应该稳住，还是顺着它往下移？目标是让球留在布上，尽量减小冲击，同时避免触地。</p>
+</section>
+<nav>
+ <div class="modes" aria-label="接球方式"><button id="still">双手固定</button><button id="yield" aria-pressed="true">定时下沉</button><button id="adaptive">看球缓冲</button><button id="manual">自己来接</button></div>
+ <div class="inputBtns">
+  <button id="camera" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17"><path d="M2 6h13v12H2z M15 10l7-4v12l-7-4z"/></svg><span id="cambtn">手势控制</span></button>
+  <button id="strain" aria-pressed="false">看拉伸</button>
+  <button id="angle" aria-pressed="false">俯视</button>
+ </div>
+</nav>
+<div class="panels">
+ <section class="environment">
+  <div id="scene">
+   <canvas id="physical" tabindex="0" aria-label="拖左夹具或右夹具调整位置，空格放球。也可用 WASD 和方向键分别操控。"></canvas>
+   <div class="marks"><span id="phase">加载布面…</span><span id="age">0.00 s</span></div>
+   <div id="knob0" class="knob">L</div><div id="knob1" class="knob">R</div>
+   <div class="intent" id="intent0" hidden></div><div class="intent" id="intent1" hidden></div>
+   <div id="scale" hidden><span>局部拉伸</span><i></i><span>12%+</span></div>
+   <div class="tip" id="tip">拖动夹具即可接管</div>
+   <div class="camera" hidden><video muted playsinline id="live"></video><canvas id="fingers" width="320" height="240"></canvas></div>
+  </div>
+  <div class="transport">
+   <button id="play" class="main" disabled>准备</button>
+   <button id="reset" title="重置球，保持当前实验设置">复位</button>
+   <input type="range" id="timeline" aria-label="回看轨迹" min="0" max="252" value="0" disabled>
+   <select id="speed" aria-label="仿真速度"><option value=".15">0.15×</option><option value=".25" selected>0.25×</option><option value=".5">0.5×</option><option value="1">1×</option></select>
+  </div>
+ </section>
+ <aside>
+  <div class="split"><h2>落球测试</h2><button id="link" aria-pressed="true">双手联动 ✓</button></div>
+  <div class="metrics">
+   <label>载荷峰值<output id="peak">—</output></label>
+   <label>最低离地<output id="clear">—</output></label>
+  </div>
+  <canvas id="curve" width="760" height="188" aria-label="50 毫秒平均的向上接触力除以球重"></canvas>
+  <div class="key"><span>当前 · 相对球重</span><span id="reference">固定对照</span></div>
+  <p id="feedback" aria-live="polite">场景由重力、夹具运动和布面接触共同决定。</p>
+  <div class="params">
+   <label>球质量<select id="mass"><option value=".09">90 g</option><option value=".18" selected>180 g</option><option value=".24">240 g</option></select></label>
+   <label>落点<select id="offset"><option value="-.20">左 20 cm</option><option value="0" selected>正中</option><option value=".20">右 20 cm</option></select></label>
+  </div>
+  <label class="slider">初始间距 <output id="spread"></output><input type="range" id="gap" min="88" max="120" step="2" value="116"></label>
+  <label class="slider">初始高度 <output id="heightCm"></output><input type="range" id="height" min="50" max="82" step="1" value="72"></label>
+ </aside>
+</div>
+<div class="tray"><span id="prompt">先看一次缓冲，再试试拖动夹具。载荷越低，球受到的冲击通常越小。</span><button id="export" disabled>导出轨迹 CSV ↓</button></div>
+<section class="solver">
+ <div class="left">
+  <div class="kicker">动作搜索　 /　 4 × 4</div>
+  <h2>下沉多远，什么时候开始？</h2>
+  <p>从同一初始状态试走 16 种缓冲动作。两侧夹具同步下沉，用时 240 毫秒。只在接住且没有触地的动作中比较载荷峰值。</p>
+  <button id="scan">计算 16 种接法 →</button>
+  <p id="summary" aria-live="polite">选择任一格，回到上方查看那一次落球。</p>
+ </div>
+ <div class="gridwrap">
+  <div class="gridhead"><span>下沉距离 ↓</span><span>开始下沉的时刻 →</span></div>
+  <div id="grid"></div>
+  <div class="foot">数值为载荷峰值相对球重的倍数，越低越好。</div>
+ </div>
+</section>
+<section class="compare">
+ <div>
+  <h2>换一组高度，还接得住吗？</h2>
+  <p>在 81 种新组合中，看球再动接住的次数最多。只看三种接法都成功的 62 组，定时下沉的平均载荷峰值更低。</p>
+  <a href="check.csv" download>查看 243 次仿真结果 ↓</a>
+ </div>
+ <table aria-label="场景对照"><thead><tr><th>动作</th><th>接稳次数</th><th>平均峰值</th></tr></thead>
+  <tbody>
+   <tr><th>双手固定</th><td>80 / 81</td><td>4.91×</td></tr>
+   <tr><th>定时下沉</th><td>62 / 81</td><td><b>3.73×</b></td></tr>
+   <tr><th>看球缓冲</th><td><b>81 / 81</b></td><td>3.96×</td></tr>
+  </tbody>
+ </table>
+</section>
+<details>
+ <summary>操作说明、实验方法与限制</summary>
+ <p><b>操作</b>　选「自己来接」，按「放球」或空格开始。拖动夹具收紧、放松或下沉。默认双手对称，关闭联动后可用双指或键盘 WASD、方向键分别操控。播放时拖动能接管当前动作。时间轴可回看已发生的运动，在任意时刻改写后续动作。</p>
+ <p><b>手势</b>　按「手势控制」后，将两只手分别放到左右半幅，拇指与食指捏合时移动相应夹具。双手一起捏住约 1 秒会放球，张开指尖固定夹具。动作采用相对位移，可能有识别延迟，避免双手交叉。需联网加载 MediaPipe 组件，图像仅在本机处理，关闭、切换模式或离开页面会停止摄像头。</p>
+ <p><b>看球缓冲</b>　每步读取球底与正下方最近网格节点的高度差。第一次小于 16 厘米时，取该节点与布面中心较低的高度，扣除 30 厘米预留空间，再以剩余高度的 54% 作为下沉距离，限制在 0 到 16 厘米。两个夹具用 240 毫秒按平滑曲线执行动作，速度受限。这是一条手写的事件触发规则，执行期间不再调整目标，没有训练模型。</p>
+ <p><b>模型</b>　1.20 × 0.56 米、220 克的虚拟布面由 31 × 15 个粒子组成，固定两侧边缘，使用 XPBD 距离、剪切和近似弯曲约束。重力加速度 9.81 m/s²，每秒 180 步，每步迭代 6 次。半径 9.5 厘米的球从球心高度 1.13 米静止释放，球心限制在中央竖直平面。球与布面粒子双向修正穿透，使用简化阻尼，未模拟自碰撞、织物撕裂、球体转动或夹具碰撞。夹具速度有限，过大的指令会被截断。</p>
+ <p><b>读数</b>　载荷由球与布的竖直接触约束修正量估算，除以球重后取 50 毫秒滑动平均的最大值。最低离地为球底距地面的最小距离。1.4 秒时，球需在两夹具之间，球心不超过较高夹具上方 15 厘米，最后 0.25 秒平均支撑超过球重的 20%，且全程未触地。地面撞击未计入布面载荷，触地直接判失败。</p>
+ <p><b>比较</b>　固定对照和 16 条候选路线使用相同的初始高度、夹距、球质量与落点，不承接当前中间状态。手动放球前可调整姿态，比较时应注意姿态也会影响结果。所有读数均为简化数值模拟，不能用作实际材料或设备的力学指标。本站的 <a target="_top" href="../#umi">UMI 双夹具折衣记录</a>展示真实柔性操作，与这里的仿真分开。没有用该记录训练接球策略。</p>
+ <p><b>拉伸图</b>　取每个节点与相邻横向节点之间的平均长度，相对 4 厘米原长计算伸长率。蓝色对应未伸长或压缩，红色对应伸长 12% 及以上。这个读数描述网格几何变化，不能直接换算为织物张力。</p>
+ <p><b>场景对照</b>　先用 <a href="sweep.csv" download>96 组初始设置</a> 检查并调整规则，再在同一模拟器更换初始高度与夹距。表格使用 55、68、79 厘米三种高度，100、112、118 厘米三种夹距，三种球质量和三个落点的全部组合。定时接法固定为 260 毫秒后下沉 18 厘米。每种配置只运行一次，报告指定组合的计数，不推断未知场景的成功率。可下载 <a href="sweep.mjs" download>复算脚本</a> 和 <a href="cloth.mjs" download>模型文件</a>，在同一目录运行 <code>node sweep.mjs --check</code>。</p>
+ <div class="links"><a target="_blank" rel="noopener" href="cloth.mjs">物理模型 ↗</a><a target="_blank" rel="noopener" href="search.mjs">搜索代码 ↗</a><a target="_blank" rel="noopener" href="../lib/THREE-LICENSE.txt">Three.js 许可 ↗</a><a target="_top" href="../#policy">策略学习 →</a></div>
+</details>
+</main><footer><a target="_top" href="../#grip">← 交互实验室</a><a target="_top" href="../#policy">机器人策略实验 →</a></footer></body></html>

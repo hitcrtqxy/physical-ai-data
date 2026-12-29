@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<base target="_top"><title>把瓶子交给另一只手 ｜ Physical AI</title>
+<link rel="icon" href="../mark.svg">
+<script>if(new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed')</script>
+<link rel="stylesheet" href="deck.css"><script type=module src="pass.mjs"></script></head>
+<body>
+<header><a href="../#grip">←　Physical AI</a><span>02　 /　 HANDOVER</span><a href="../transfer/">看双臂机器人 ↗</a></header>
+<main>
+<div class="intro"><small>虚实交互　 /　 HAND × HO-Cap</small><h1>一只手递，另一只手接。</h1><p>拿走瓶子的后续轨迹，只凭两只手的动作，它还会到达原来的位置吗？</p></div>
+<div id="lab">
+<div class="screen">
+<div class="stage">
+<canvas id="space" aria-label="三维双手与瓶子。拖动旋转视角，在接管模式下可拖动两只手。"></canvas>
+<div class="hud"><span id="who">正在载入双手…</span><button id="orbit">俯看</button><button id="home">复位视角</button></div>
+<div id="feed" hidden><video id="web" playsinline muted></video><canvas id="finger" width="320" height="240"></canvas></div>
+<div class="labels"><span id="caption">三维运动估计</span><span id="mark">HAND</span></div>
+<div id="lost" hidden><p>三维场景未能启动。可先看四视角记录，或尝试在支持 WebGL 的浏览器中重新打开。</p><a href="../mirror/">打开原始三维对照 ↗</a></div>
+</div>
+<div id="videoTools"><button id="play">播放 ▷</button><input type="range" min="65" max="240" value="162" id="timer" aria-label="操作帧"><output id="counter">F162</output><button id="speed">0.6×</button></div>
+<div id="liveTools" hidden><button id="L">左手握住</button><button id="R">右手握住</button><button id="again">重来</button></div>
+</div>
+<div class="panel">
+<div class="segments"><button id="source" aria-pressed="true">实拍驱动</button><button id="take" aria-pressed="false">亲自接管</button></div>
+<div id="record">
+<div class="match"><video id="movie" muted playsinline preload="metadata" poster="../f160.webp" src="../data/hand/main.mp4"></video>
+<div><small>同帧实拍</small><h2 id="which">交接</h2><p>实心瓶由双手带动，白色线框是记录中的参考位姿。</p></div></div>
+<div class="pair"><b>什么时候改跟左手？</b><output id="at"></output></div>
+<input id="swap" type="range" min="120" max="206" value="144" aria-label="切换到左手的帧">
+<div class="picks"><button data-f="128">过早</button><button data-f="144" aria-pressed="true">跟随双手</button><button data-f="205">过晚</button></div>
+<div class="pair"><span>瓶子位置偏差</span><span>全段平均 <strong id="avg"></strong></span></div>
+<canvas id="chart" width="660" height="116" aria-label="位置偏差随时间变化，点击任一点查看对应帧"></canvas>
+<div class="pair"><button id="toggle" aria-pressed="true">参考轮廓 ✓</button><button id="net">指尖网格</button></div>
+</div>
+<div id="live" hidden>
+<div class="match"><div><small>虚拟交接　 /　控制台</small><h2 id="aim">把瓶子从右台送到左台</h2><p id="help">开始演示</p></div></div>
+<div class="picks modes"><button id="coach" aria-pressed="true">示范</button><button id="drag">手动</button><button id="cam">摄像头</button></div>
+<div class="pair"><span>虚拟质量</span><output id="massLabel"></output></div><input type="range" id="mass" min="200" max="700" step="10" value="360" aria-label="质量（克）">
+<div class="pair"><span>表面摩擦系数</span><output id="muLabel"></output></div><input type="range" id="mu" min=".25" max=".85" step=".01" value=".56" aria-label="表面摩擦系数">
+<div class="pair"><span id="power">支撑上限</span><span id="weight"></span></div>
+<div class="meter"><div id="bar"></div><i id="needed"></i></div>
+<p id="prompt" role="status"></p>
+</div>
+</div></div>
+<div class="bottom"><span id="hint">更改切换时刻，观察瓶子在落桌时偏了多远。</span><a href="../mirror/?frame=162" id="raw">对照原始四视角 ↗</a></div>
+<details id="repanel" hidden><summary>同一段动作，换 9 种瓶子还能成功吗？</summary>
+<div class="rbuttons"><button id="retry">用本轮动作重算</button><button id="reexample">用完整示范</button><button id="saveTrial">当前轨迹 CSV ↓</button></div>
+<p>只换质量和摩擦。点击任一格，比较同一双手带动两种瓶子的高度。默认使用完整示范。手动或摄像头模式下，完成交接后点「用本轮动作重算」，比较从本轮开始至点击时的动作，最多取前 60 秒。</p>
+<div id="cmp"><div id="trials"></div><div><b id="repeatInfo"></b><canvas id="comparison" width="940" height="212" aria-label="比较虚拟瓶子的高度曲线"></canvas><small>绿色　360 克 · 0.56　　 <span>金色　当前选择</span></small></div></div>
+<p>每秒记录 120 次虚拟控制点和开合指令，重放时保持手的动作不变，不会根据瓶子的滑动自动调整。未完成的动作也会按当前进度评估。数据只在当前页面处理，导出的文件不含摄像头图像。</p>
+</details>
+<details><summary>数据、计算方法和边界</summary>
+<p>实拍驱动使用 HO-Cap 白瓶序列和 HAND 四视角离线估计，每只手 21 关节。该片段曾用于 HAND 训练。瓶子只在第 65 帧初始化，后续轨迹以五个指尖拟合刚体变换。相邻六帧中，两手指尖中心相距不足 120 毫米，且 25 对跨手指尖距离的标准差均值低于 2 毫米时，默认切到左手。阈值在这一段上探索，切换时沿用右手估计的瓶子位姿。手动切换沿用同一套离线拟合结果，左手姿态统一相对第 144 帧拟合。</p>
+<p>图中比较第 65 至 240 帧共 176 帧的瓶子参考原点与 HO-Cap 参考位置。仅用于分析这次交接中切换时机的影响，未测量握力或真实接触。切换太早时，系统也会按假设将瓶子绑定到远处的手。模型未考虑手指与瓶身穿插。</p>
+<p>亲自接管采用另一套简化动力学。瓶身保持竖直，在固定深度内平移。用弹簧和阻尼近似抓握跟随，每只手的竖向摩擦上限为 10 牛顿乘以表面摩擦系数。数值是可调的仿真假设。手型来自交接片段的示意曲面，摄像头模式在本机读取手部关键点，将拇指食指中点与捏合映射至虚拟抓握位置和开合，未做毫米级姿态或力估计。</p>
+<p><a href="../#credit">HO-Cap 来源与许可</a>　<a target="_blank" rel="noopener" href="estimate.py">几何计算源码</a>　<a target="_blank" rel="noopener" href="grasp.mjs">交接模型</a>　<a href="../lib/THREE-LICENSE.txt">Three.js</a></p>
+</details></main>
+<footer><a href="../drape/">试试用布接球 ↗</a><a href="../#hand">看手部重建 →</a></footer></body></html>

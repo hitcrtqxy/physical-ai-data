@@ -1,0 +1,31 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>你来决定松爪时机 · Physical AI</title>
+<style>
+:root{color-scheme:dark;--a:#71eed1;--g:#ffca88}*{box-sizing:border-box}
+body{margin:0;background:#0c171f;color:#edf6fc;font:14px/1.55 Arial,"Microsoft YaHei",sans-serif}
+button,select{font:inherit;border:1px solid #36505e;border-radius:7px;background:#10202b;color:inherit;padding:6px 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--a)}button:disabled{opacity:.55}
+article{position:relative;aspect-ratio:5/2.8;overflow:hidden;background:radial-gradient(ellipse at 50% 36%,#203d51,#0b1822 86%)}
+canvas{display:block;width:100%;height:100%;position:absolute;top:0;touch-action:none}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:7px}
+article .bar{position:absolute;left:12px;right:12px;top:10px;font-size:12px;color:#bfd7e5;pointer-events:none}
+article span,#pause{background:#06121cd9;padding:5px 9px;border-radius:5px;font-variant-numeric:tabular-nums}
+#pause{position:absolute;right:10px;bottom:9px;font-size:12px}
+#force{position:absolute;bottom:9px;left:12px;font-size:12px;color:var(--a);pointer-events:none}
+#info{color:#97b0bf;font-size:13px}
+section{padding:14px 17px 12px;border-top:1px solid #203746}
+#go{flex:1;color:#092621;background:var(--a);font-weight:bold;min-height:40px}#go.stop{background:#ffd090}
+p{font-size:14px;color:#bbced9;margin:10px 0 2px;min-height:3em}
+a{color:var(--a);text-decoration:none}
+a:hover{color:white}
+#info b{color:var(--g);font-weight:500}
+@media(max-width:520px){section{padding:10px}button,select{font-size:12px;padding:6px}article{aspect-ratio:1.46}article .bar{top:6px;left:6px;right:6px;font-size:11px}#info,#force,#pause{font-size:11px}#force{left:5px}p{font-size:13px;min-height:4.6em}}
+</style></head>
+<body><main>
+<article><canvas aria-label="双臂交接，可拖动改变视角"></canvas><div class="bar"><span id="phase">反馈策略 · 示范</span><span id="clock">3.52 s</span></div><span id="force">左爪受力</span><button id="pause">暂停 Ⅱ</button></article>
+<section>
+<div class="bar"><select id="which" aria-label="左臂延迟"><option value="0">延迟 360 ms</option><option value="1">延迟 41 ms</option><option value="2">延迟 135 ms</option><option value="3">延迟 722 ms</option></select><button id="go" disabled>你来松爪</button><button id="model">看策略</button></div>
+<p id="result" aria-live="polite">观察绿色左爪的受力。点「你来松爪」，在慢放中等对方接稳，再按一次松开蓝色右爪。</p>
+<div id="info" class="bar"><span>四组起点 · <b>40 毫秒</b>一档</span><a id="more" href="./" target="_top">同局并排看 ↗</a></div>
+</section></main><script type="module" src="pilot.mjs"></script></body></html>
