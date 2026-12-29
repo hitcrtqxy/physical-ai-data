@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071015"><title>预测下一次开合 · 秦星宇 / Physical AI</title>
+<link rel="icon" href="../mark.svg"><link rel="stylesheet" href="../studio.css">
+<style>
+.wrap{max-width:1050px}.bar .brand{font-size:17px}.bar{height:60px}.hero{padding:54px 0 0}.hero h1{white-space:normal;text-wrap:balance;font-size:clamp(32px,4.5vw,60px);margin:18px 0}.hero p{max-width:47em}.grid2{display:grid;grid-template-columns:.9fr 1.2fr;gap:6%;align-items:center}.result{margin:26px 0;padding:32px;background:linear-gradient(120deg,#102a2b,#0a151c 68%)}.big{font:500 clamp(45px,5vw,74px) var(--mono);letter-spacing:-3px;color:var(--a);margin:14px 0}.barchart{grid-template-columns:8em auto 5em;font-size:14px;margin:13px 0;gap:12px}.barchart b{font-size:13px}.forecast .chapter{padding:50px 0}#per{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}#per button{padding:14px 12px;text-align:left;border-radius:7px;min-width:0;border:1px solid var(--line)}#per button[aria-pressed=true],#per button:hover{border-color:#71dfc4;background:#092529}#per img{aspect-ratio:1.57;width:100%;object-fit:cover;border-radius:2px;margin-bottom:12px}#per span{display:block;color:var(--mut);font-size:13px}.graph{display:block;width:100%;height:auto}.strip{max-width:100%;display:flex;flex-wrap:wrap;gap:6px;padding-block:24px}.strip button{border-radius:4px;background-color:#12252e;color:#aec5d3;border:1px solid #23444b;padding:6px 12px;font:13px var(--mono)}.strip button:hover,.strip button[aria-pressed=true]{border-color:var(--c);color:var(--c);background:#261f18}.trace{padding:25px 30px}.trace p,.grid2 p{font-size:15px;color:var(--lo);line-height:1.85}.key{display:flex;flex-wrap:wrap;gap:5px 20px;font-size:13px;margin:14px 0}.key span:before{content:"";display:inline-block;margin:0 6px 3px 0;background:currentColor;width:16px;height:2px}.trace svg{height:200px;background:repeating-linear-gradient(transparent,transparent 39px,#1c303b 40px)}.trace .timeline{padding-inline:0}.casehead{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}#errors{color:var(--c);font:15px var(--mono)}.bad{color:var(--c)}.good{color:var(--a)}.dots{display:flex;gap:5px;flex-wrap:wrap;margin:18px 0 15px}.dots button{width:23px;height:23px;border-radius:3px;background:#1b7166;border:1px solid #2d8d7e}.dots button.ignore{background:#96583e;border-color:#ecac72}.dots button[aria-pressed=true]{box-shadow:inset 0 0 0 2px white}.dots button:hover{border-color:white}.brief{font-size:14px;color:var(--lo)}#taskrow{margin:24px 0}.leadtext{margin-top:18px}.tabwrap{font-size:14px;color:var(--lo)}td,th{padding:12px 9px}td{font-family:var(--mono)}.sub{min-height:38px;padding:8px 12px;font-size:13px}.intro{margin:14px 0 22px}.paper summary{line-height:1.8}.more a{color:var(--a)}.endlink{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin:20px 0 60px}.mini{font-size:13px}#episode{min-height:2em}
+@media(max-width:760px){.grid2{display:flex;flex-direction:column;gap:18px;align-items:stretch}.result,.trace{padding:19px}.hero{padding:34px 0 0}.barchart{grid-template-columns:7em auto 4em;gap:9px;font-size:13px}.trace svg{height:150px}#per{grid-template-columns:repeat(3,1fr);gap:7px}#per button{font-size:13px;padding:8px}#per span{font-size:11px}.forecast .chapter{padding:32px 0}.strip{padding-top:6px}.dots button{height:22px;width:22px}.trace p,.grid2 p{font-size:14px}.bar .brand{font-size:15px}.bar .link{font-size:12px}.endlink{margin:12px 0 32px}}
+</style><script type="module" src="forecast.mjs"></script></head>
+<body class="forecast"><header><div class="wrap bar"><a class="brand" href="../#experiment">←　Physical AI</a><a class="link" href="#counter">15 个反例 ↓</a><a class="link" href="#methods">复现方法 ↓</a></div></header>
+<main class="wrap">
+<div class="hero"><div class="eyebrow">ACTION PREDICTION　 /　 ALOHA</div>
+<h1>知道指令，能算准下一步吗？</h1>
+<p class="intro">如果只知道夹爪过去的开度，我们能预测 100 毫秒后它会在哪里吗？在五项真实机器人任务里，我让同一种模型分别看三组信息，每次用四项任务训练，完整留出另一项。</p>
+<div class="panel grid2 result"><div><small>加入同步指令，预测误差降低</small><div class="big" id="delta">—</div><p>从仅用状态到同时使用状态与指令。五项任务等权，数值越小越好。</p></div>
+<div><div id="bars"></div><p class="fine">平均绝对误差　/　右夹爪原始标度</p></div></div>
+<p class="intro">同一个指令在不同场景下的结果会有差异。直接把指令当作下一时刻的开度，误差反而最大。把它与最近的运动放在一起，模型可以估计夹爪会移动多少。</p>
+</div>
+<section class="chapter" id="tasks"><div class="eyebrow">01　 /　 按任务留出</div><div class="heading"><h2>换个任务，结果还成立吗？</h2><a class="link" href="episodes.csv" download>下载 334 局结果 ↓</a></div>
+<p class="intro">选择一项任务。每个方格对应一个完整回合，按原始序号排列。青色表示加入同步指令后误差降低，橙色表示没有改善。</p>
+<div id="per"></div><div id="taskrow" class="grid2"><div><h3 id="taskname">—</h3><p id="takeaway" class="leadtext"></p><div class="dots"></div><div id="episode" class="brief"></div></div>
+<div><div id="taskbars"></div><div class="rowlinks"><a id="originrec" href="../records/">查看第 0 局片段 ↗</a><a id="compare" class="link" href="#counter">查看反例 ↓</a></div></div></div>
+</section>
+<section class="chapter" id="counter"><div class="eyebrow">02　 /　 反例复核</div><div class="heading"><h2>哪 15 个回合更难预测？</h2></div>
+<p class="intro">提锅有 13 局，撕厨房纸有 2 局。点一个回合，检查加入指令后误差增加最多的瞬间。三条曲线以预测发出时刻为横轴，实测值对应五帧后的状态。</p>
+<div id="bad" class="strip"></div>
+<div class="panel trace"><div class="casehead"><h3 id="which">—</h3><button id="worst" class="micro">回到差距最大处</button></div>
+<div class="key"><span style="color:#fff">实测值</span><span style="color:var(--sky)">仅用状态</span><span class="good">状态＋指令</span></div>
+<svg class="graph" viewBox="0 0 760 180" preserveAspectRatio="none" role="img" aria-label="真实开度与两组预测轨迹"></svg>
+<div class="timeline"><button id="back" aria-label="上一帧">‹</button><output id="t">—</output><input type="range" id="range" aria-label="预测时间"><button id="next" aria-label="下一帧">›</button></div>
+<p id="values"></p><div id="errors"></div></div>
+<p class="fine">每段最多展示前后各 40 帧。这里刻意选取最不利的时刻，只用于查错，不能代表整局表现。没有力和接触标注，不能单凭曲线给出失败原因。</p>
+</section>
+<section class="chapter" id="methods"><div class="eyebrow">03　 /　 可复核结果</div><div class="heading"><h2>怎样得到这些数字？</h2></div>
+<p class="intro">5 项任务，334 局，270,220 个时间窗。按任务划分，保留每个回合的时间顺序。任何预测都只用当前或过去的信号。各任务先对回合等权平均，再对任务等权平均。</p>
+<div class="tabwrap"><table><thead><tr><th>留出任务</th><th>回合</th><th>时间窗</th><th>仅状态</th><th>指令晚到</th><th>同步指令</th></tr></thead><tbody id="results"></tbody></table></div>
+<p class="intro" id="ci"></p>
+<details class="paper" open><summary>预测目标、对照与限制</summary>
+<p>五套 50 Hz 公开记录。索引 13 为右夹爪，预测目标是从当前帧到第 5 帧后的状态增量。输入包括当前状态及它相对过去 1、2、3、5、10 帧的差值。加入指令时再给模型指令的同类变化和它与当前状态的差。延迟组的指令整体后移 5 帧，训练和评测一致。每局跳过开头 15 帧及结尾 5 帧。窗口重叠，不能当作独立试验。</p>
+<p>三种输入分别训练直方图梯度提升树，使用绝对误差损失，80 轮，最多 19 个叶节点。另列三种无需训练的基线。保持当前开度，直接采用最新指令，或延续过去 100 毫秒的位移。所有模型均用相同窗口测试。</p>
+<p>这里的同步仅指数据集里同一行。原始设备延迟、指令处理与接触状态可能影响预测。右夹爪数值可以超出 0–1，不能换算成毫米或力。离线预测更准，仍需要另外的实机实验才能判断对操作的帮助。</p></details>
+<div class="more"><a href="study.py" download>复算脚本 ↓</a><a download href="episodes.csv">回合误差 CSV ↓</a><a download href="results.json">留出结果与预测 ↓</a><a download href="errors.json">反例片段 ↓</a><a href="../credits/apache.txt">Apache 2.0</a></div>
+<p class="fine">数据来自 ALOHA、Mobile ALOHA 团队，LeRobot 提供公开数据版本。选取右夹爪状态和指令，转换为时间差分与预测对照。脚本包含版本与文件校验信息。各数据源见表格中的任务链接。</p></section>
+<div class="endlink"><a class="sub" href="../#experiment">← 回到预测现场</a><a class="primary" href="action.html">藏起指令，试试动作模仿 ↗</a></div></main></body></html>

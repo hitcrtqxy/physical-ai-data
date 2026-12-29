@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>换个起点，还会做吗？ · 双臂学习实验 / 秦星宇</title>
+<meta name="theme-color" content="#071418"><link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="style.css">
+<script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed')</script>
+</head>
+<body>
+<header><a href="../#policy">←　秦星宇　/　PHYSICAL AI</a><a href="#method">实验方法 ↘</a></header>
+<main>
+<div class="intro">
+<div><div class="tag">POLICY LEARNING　 /　 双臂操作实验</div><h1>看过示范，换个起点还会做吗？</h1></div>
+<p>每个任务用 40 条公开仿真示范学习双臂动作。在 100 个新起点，试试让它中途再看一眼。</p>
+</div>
+<section id="trial">
+<div class="choose">
+<div class="group" id="tasks"><button data-task="insertion">双臂插销</button><button data-task="transfer_cube">方块交接</button></div>
+<div class="group" id="topics"><button data-mode="static">换个起点</button><button data-mode="move">中途移位</button></div>
+<label>起点 <select id="seeds" aria-label="选择起点"></select></label>
+</div>
+<div class="question"><strong id="question"></strong><div class="group" id="params"></div></div>
+<div id="stage">
+<canvas aria-label="两个相同起点的 MuJoCo 轨迹，拖动旋转视角"></canvas>
+<div class="side s0"><div class="label"><b>A</b> <span id="l0">保持首帧计划</span></div><div id="s0" class="readout"></div></div>
+<div class="side s1"><div class="label"><b>B</b> <span id="l1">补看后立即修正</span></div><div id="s1" class="readout"></div></div>
+<div id="loading">读取双臂轨迹…</div>
+</div>
+<div id="transport"><button id="play" disabled>播放</button><input aria-label="双臂执行时间" id="scrub" type="range" min="0" max="400" step="1" value="0"><output id="clock">0.00 s</output><button id="zoom">特写</button><button id="reset">复位</button></div>
+<div id="context"><span id="hint"></span><span id="viewnote">拖动转视角　/　仿真轨迹回放</span><a href="./" target="_top" class="embedlink">打开实验 ↗</a></div>
+</section>
+<div class="lower">
+<section class="grid">
+<div><div class="tag">01　 /　 PAIRED TRIALS</div><h2>同一批起点，<br>结果怎样分布？</h2><p id="headline"></p><p id="paired"></p><p id="criterion"></p>
+<button id="failure">看看一次失败 ↗</button></div>
+<div class="matrix"><div id="series"></div><p>每行从左到右各 100 次。<i class="swatch"></i> 触发成功条件　<i class="swatch off"></i> 未触发。选择色块可在上方重放该局。</p></div>
+</section>
+<section class="grid">
+<div><div class="tag">02　 /　 TIMING</div><h2>同样等两秒，<br>为什么差这么多？</h2><p>在补拍后等两秒，到 2.70 秒才开始调动作。此时，交接任务的右夹爪已经开始闭合，插销任务的两只夹爪还在向下移动。试着切换任务，比较这两个瞬间。</p>
+<button id="see">停在 2.70 秒 ↗</button></div>
+<div><div class="chart"><div>补拍后等待</div><div>插销</div><div>交接</div></div><div id="compare"></div>
+<p>两项任务分别训练，各自用 100 个新起点。按本实验的动作节奏，插销等待两秒仍有 100 次触发，交接只余 3 次。延迟的影响与执行阶段有关。两项任务的物体、轨迹和成功条件也不同，不能只归因于时机。</p></div>
+</section>
+<section id="fit">
+<div class="tag">03　 /　 FIT IN YOUR BROWSER</div>
+<h2>示范多一倍，动作就会更准吗？</h2>
+<p>换一批训练数据，在浏览器里重新拟合右臂腰关节角度。每个点标出一条示范首帧中红色物体的位置。绿色表示参与训练，暗色表示暂时不用。黄色的 10 条示范始终留作考题。</p>
+<div class="group" id="fitcfg">
+<label>任务 <select id="fitTask"><option value="insertion">双臂插销</option><option value="transfer_cube">方块交接</option></select></label>
+<label>训练示范 <select id="count"><option>10</option><option>20</option><option selected>40</option></select></label>
+<label>回归模型 <select id="degree"><option value="1">仿射</option><option value="2">二次</option><option value="4" selected>四次</option></select></label>
+<button id="shuffle">换一批训练示范</button>
+</div>
+<div id="minilab">
+<div><div class="caption">首帧位置　/　像素</div><svg id="points" viewBox="0 0 260 180" aria-label="训练与留出样本分布"></svg></div>
+<div><div class="caption"><label>留出示范 <select id="holdout" aria-label="选择留出示范"></select></label><span><i>—</i> 预测　<em>┄</em> 记录</span></div><svg id="curves" viewBox="0 0 470 176" aria-label="右腰关节示范动作与预测轨迹"></svg></div>
+<div aria-live="polite"><span class="caption">10 条留出轨迹<br>平均绝对误差</span><strong id="mae"></strong><span id="worst"></span></div>
+</div>
+<p id="footnote">只重算一个关节，按 10 Hz 比较预测和记录。这里的角度误差与上方机器人仿真成功率分别衡量动作模仿和任务执行。更改本区设置不会重跑 MuJoCo。</p>
+</section>
+<section id="method">
+<div class="tag">04　 /　 METHOD & DATA</div><h2>从视频和动作到 1,600 次仿真执行</h2>
+<div class="source">
+<video src="../data/sim/main.mp4" muted controls playsinline preload="metadata" aria-label="训练集里的方块交接第零条示范"></video>
+<div><h3>图中是训练集的第 0 条交接示范</h3><p>这段 8 秒俯视录像来自首页的 ALOHA 样本。每条记录在 50 Hz 下包含 400 步。两套数据各取前 40 局拟合，最后 10 局仅核对动作误差。上方 3D 展示的是模型在新起点下的仿真结果，材质与相机仅为展示重绘。</p>
+<a href="../records/?record=sim&amp;t=4.7">逐帧查看交接示范 ↗</a></div></div>
+<details open><summary>模型究竟学了什么？</summary>
+<p>从每条首帧分割红色和蓝色物体，以像素质心为输入，预测整条 400 步、14 维动作序列。每只手臂独立拟合，以对应物体为条件。方块交接的左臂无蓝色物体，用固定输入。最近邻按臂检索示范。仿射与四次多项式都使用岭回归，后者用 15 项特征描述位置与动作之间的非线性关系。保留脚本的统一时序，对颜色、视角和任务节奏有强假设。</p>
+<p>留出 10 条示范的 12 个转动关节平均绝对动作误差，按最近邻、仿射、四次的顺序，插销为 0.01891 / 0.01247 / 0.00204 rad，交接为 0.00826 / 0.00997 / 0.00141 rad。两项独立训练，无跨任务迁移结论。</p></details>
+<details><summary>补拍一次如何改变决策？</summary>
+<p>复用 ACT 的双 ViperX MuJoCo 场景，自行实现执行和评测。初始位置按原任务范围均匀采样，种子 8000–8099。在移位组，0.50 秒时直接将红色物体沿桌面纵轴向中心一侧移动 35 mm。机械臂仍沿原轨迹靠近。0.70 秒时获取第二张俯视图，用物体已知尺寸近似补偿落桌高度导致的投影变化。四次模型生成新轨迹，再用 20 帧平滑切换。等待时间从第二张图拍摄完成算起。</p>
+<p>这是一轮视觉反馈。固定补拍和切换时机均由程序设定，机器人没有自行发现扰动。移位操作属于仿真干预。延迟档位放大到秒级，便于区分不同抓取阶段。CSV 中的补拍观测供审计使用，保持计划的策略没有读取补拍数据来决策。</p></details>
+<details><summary>怎样算成功？有哪些限制？</summary>
+<p>以执行第 131 步起任一控制步的接触事件为准。插销要求红色插销触及套筒内销。交接要求左夹爪指定夹指触及方块，且方块未触桌。这是瞬时判据，没有要求持续夹住或稳定装配。CSV 另记末尾 25 帧中满足几何或持物检查的帧数。插销看末端是否进入套筒区域，交接看方块能否在左侧悬空并接触左夹指。两种检查与接触判据各自独立。画面为抽样轨迹插值，成功按原始 50 Hz 仿真日志判定。</p>
+<p>超参数在独立的 0–29 号开发起点比较后固定。每个任务的 8 种条件共享 100 个评测起点，合计 1,600 次执行。结果只适用于这套仿真、颜色分割和位置分布。任务内同分布评测尚未覆盖陌生物体、严重遮挡或实机。采用 ACT 任务环境，策略由本实验的回归模型生成。</p></details>
+<div class="links"><a href="runs.csv" download>逐局结果 CSV ↓</a><a href="reproduce.py" download>复算脚本 Python ↓</a><a href="https://huggingface.co/datasets/lerobot/aloha_sim_insertion_scripted">插销数据 ↗</a><a href="https://huggingface.co/datasets/lerobot/aloha_sim_transfer_cube_scripted">交接数据 ↗</a><a href="https://github.com/tonyzhaozh/act/tree/742c753c0d4a5d87076c8f69e5628c79a8cc5488">ACT 环境 ↗</a><a href="ACT-LICENSE.txt">环境与模型许可</a><a href="NOTICE.txt">数据与许可</a></div>
+<p class="credits">仿真示范由 LeRobot 提供。双臂模型与任务环境来自 Tony Z. Zhao 等的 ACT 项目，按 MIT 许可使用。实验新增部分包括视觉轨迹回归、移位对照与交互式回放。</p>
+</section>
+</div></main>
+<footer><a href="../#policy">← 回到个人作品</a><a href="#trial">重试一次 ↑</a></footer>
+<script type="module" src="lab.mjs"></script>
+</body></html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071418">
+<title>同一只手，换两副身体 · 秦星宇 / Physical AI</title>
+<script>if(new URLSearchParams(location.search).get("embed")==="1")document.documentElement.className="embed"</script>
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="bodies.css">
+</head>
+<body>
+<header><a href="../#interaction" aria-label="返回交互专题"><img src="../mark.svg" alt="">Physical AI <span>/ 秦星宇</span></a><a href="../#interaction">←　返回作品</a></header>
+<main>
+<div class="intro">
+<div><label>02　/　INTERACTION LAB　·　虚实交互</label>
+<h1>同一只手，换两副身体</h1>
+<p>用一次提瓶动作驱动两台夹爪。多一根手指，真的更稳吗？</p></div>
+<div class="switch" id="modes" role="group" aria-label="输入方式">
+ <button id="demo" aria-pressed="true">实拍示范</button><button id="manual" aria-pressed="false">亲手操控</button><button id="camera" aria-pressed="false">用摄像头</button>
+</div>
+</div>
+<div class="lab">
+<section class="bench" aria-label="仿真实验">
+<div id="world">
+ <canvas id="machine" aria-label="两指平行夹爪与三指环抱手的竖直负载试验，可左右拖动转动视角"></canvas>
+ <div class="legend"><div><i></i>两指平行夹爪</div><div><i></i>三指环抱手</div></div>
+ <div id="target"><small>130 mm</small></div>
+ <div class="livevals">
+ <div><strong id="a">0</strong><small>mm</small><span id="sa">就位</span></div>
+ <div><strong id="b">0</strong><small>mm</small><span id="sb">就位</span></div></div>
+ <div id="centerline"></div>
+ <div class="tech" id="tech">SIM　/　竖直导轨</div>
+ <button id="turn" title="切换观察角度">⟳ 转动视角</button>
+</div>
+<div class="toolbar">
+ <button id="play" disabled>加载中</button>
+ <input type="range" id="time" value="0" min="0" max="1056" aria-label="动作时间" disabled>
+ <div id="clock">0.00 s</div>
+ <button id="restart" aria-label="从头再试" title="从头再试">↺</button>
+</div>
+<div id="summary" role="status">同一段手势驱动两台夹爪。目标是提升 130 mm，停稳 0.4 秒。</div>
+</section>
+<aside>
+<div class="input">
+ <div class="row"><h2 id="inputtitle">右手动作</h2><code id="frame">F 036</code></div>
+ <div class="source">
+  <video id="rgb" muted playsinline preload="auto" aria-hidden="true"></video>
+  <video id="web" muted playsinline hidden aria-hidden="true"></video>
+  <canvas id="joints" width="640" height="480" aria-label="实拍与模型重建"></canvas>
+  <div id="pad" hidden tabindex="0" role="application" aria-label="向右收紧再向上抬高，也可用方向键控制"><span>抬升 ↑</span><b>收紧 →</b><i></i></div>
+  <small id="tag">HO-Cap　·　HAND 离线重建</small>
+ </div>
+ <div id="tip">从三维关节读取指距和掌心行程，映射为夹紧与上提。</div>
+ <div id="meters"><div><span>收紧</span><b><i></i></b></div><div><span>上提</span><b><i></i></b></div></div>
+</div>
+<div class="options">
+ <div class="row"><h2>改变条件</h2><button class="plain" id="defaults">恢复默认</button></div>
+ <div class="controls" id="mass"><span>负载</span><button>180 g</button><button aria-pressed="true">300 g</button><button>460 g</button></div>
+ <div class="controls" id="surface"><span>摩擦 μ</span><button>0.31</button><button aria-pressed="true">0.55</button><button>0.78</button></div>
+ <button class="plain" hidden id="fixed">始终夹紧已开启　×</button><div class="check"><label><input type="checkbox" id="assist"><span>滑动时自动加力</span></label>
+ <label><input type="checkbox" id="balance"><span>限制为相同总夹力</span></label></div>
+</div>
+</aside>
+</div>
+<div class="note">物理仿真　·　物体仅沿竖直方向运动。摄像头模式需联网加载 MediaPipe，画面只在本机处理。</div>
+<div class="learn">
+<section class="analysis">
+<label>01　/　EXPLAIN</label>
+<h2>从哪一刻开始滑落？</h2>
+<p>重力不变，夹力却随手势变化。拖动曲线查看两台夹爪当时最多能提供多少向上的摩擦力。</p>
+<div class="graph">
+<div class="row" id="readings">
+ <span><i></i>两指 <strong id="f0">0</strong> N</span><span><i></i>三指 <strong id="f1">0</strong> N</span><span>重力 <strong id="weight">2.94</strong> N</span>
+</div>
+<canvas id="plot" aria-label="最大静摩擦力和重力随时间变化曲线"></canvas>
+<div class="row"><button id="moment" class="plain">回看首次下滑 ↑</button><button class="plain" id="csv">导出本次数据 ↓</button></div>
+</div>
+<div id="explain"></div>
+</section>
+<section class="matrix">
+<label>02　/　TEST</label>
+<h2>改变负载，结论还成立吗？</h2>
+<p>用同一段指令跑完九种组合。点任意一格重放，看看哪些条件下反馈能挽救一次滑落。</p>
+<div class="grid" id="grid"></div>
+<div class="key"><i></i>两指 <i></i>三指　　实心为达标，空心为未达标</div>
+<div id="score"></div>
+</section>
+</div>
+<section class="cost">
+<div>
+<label>03　/　TRADE-OFF</label>
+<h2>一直夹到最紧，也能做到吗？</h2>
+<p>保持同一段动作和总夹力规则，比较三种控制方式。每行共九种条件，两台夹爪各执行一次。点击一行可直接重放。</p>
+<p id="trade"></p><button id="allCSV" class="plain">导出全部 54 次执行结果 ↓</button>
+</div>
+<div id="compare"></div>
+</section>
+<details>
+<summary>查看动作映射、物理模型与限制</summary>
+<div>
+<h3>有哪一部分来自人手？</h3>
+<p>实拍示范采用 <a href="https://irvlutd.github.io/HOCap/">HO-Cap</a> 白瓶录像第 36 至 168 帧和 <a id="srcLink" href="../mirror/?frame=108">HAND 的右手关节预测 ↗</a>，按拟合模板标记侧别。这段录像参与过训练，只用于演示。收紧量取拇指尖到其余四指尖的平均距离，从 108 到 87 mm 对应由松到紧。掌心取腕与四指根的均值，将相机坐标 X 从 93 到 −119 mm 的横向位移映射为 154 mm 竖直行程。以 45 ms 时间常数做因果低通。没有读取实拍瓶的位姿或受力来控制虚拟负载。</p>
+<p>本地摄像头通过 MediaPipe 单手关键点，将拇指与食指的距离按掌宽归一化，手掌在画面中的高度映射为上提量。触控板直接给出这两个指令。两种交互都能回放当前一次的输入，页面退出后即清除。</p>
+<h3>为什么多一指可能有利？</h3>
+<p>两副夹爪共享开合和升降指令。每指采用相同的弹簧驱动模型，收紧量 g 在 0–1 之间，基础法向力按 0.47 × (21g − 7) N 计算，叠加反馈后限于 0–6.6 N，再按接触重叠比例折减。默认三指可以提供更大的总法向力。勾选相同总夹力会把三指的每指输出乘以 2/3，此时模型预测两边表现相同。</p>
+<p>指垫高 26 mm，圆柱高 76 mm。以 240 Hz 积分，先加入重力，再施加将相对速度降为零所需的摩擦冲量，大小限于 μ × 总法向力 × 时间步。物体落到台面停止。三维指垫的灯带在夹紧时变绿，下滑时变橙，反馈加力后变黄。滑动反馈依据约 33 ms 前的相对下滑速度提高夹力，增量每指最多 3.2 N，速度越快增量上升越快，松开或脱离后清零。反馈为预设控制律，未训练策略。始终夹紧组在收紧量超过 1/3 后直接给出每指 6.6 N，仍受重叠面积和总夹力规则限制。夹力累计为各指实际法向力之和对时间的积分，再对 18 次执行取平均，单位 N·s，不代表能耗。</p>
+<h3>怎样算达标？</h3>
+<p>片段结束时，负载连续 0.4 秒处于 130 mm 以上且速度绝对值小于 25 mm/s，夹爪仍施力。重力线只代表静止时的最低需求，加速阶段还要考虑惯性。九格测试只变化质量和摩擦系数，不能代表真实机器人成功率。</p>
+<p>这里比较的是简化的轴向摩擦承载模型。三维外壳用于解释机构形态，未仿真完整机械臂、指节碰撞、横向姿态或物体旋转。释放后允许收紧重试。仿真参数用于探索机制，未用真机标定。</p>
+<a href="./rig.mjs">物理计算源码 ↗</a>　<a href="../hand-motion.json">原始关节文件 ↗</a>　<a href="https://creativecommons.org/licenses/by/4.0/">HO-Cap · Jikai Wang 等 · CC BY 4.0 ↗</a>
+</div>
+</details>
+<footer><a href="../#interaction">←　返回交互专题</a><a href="../mirror/?frame=108">看原始四视角重建　↗</a></footer>
+</main>
+<noscript>请启用 JavaScript 运行本地交互。</noscript>
+<script type="module" src="index.mjs"></script>
+</body></html>

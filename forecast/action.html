@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071015">
+<title>把指令藏起来 · 秦星宇 / Physical AI</title><link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="../studio.css">
+<style>
+.wrap{max-width:1130px}.brand{font-size:16px}.bar{height:60px}.bar a:last-child{margin-left:auto}
+.leadin{padding:48px 0 0}h1{text-wrap:balance;font-size:clamp(32px,4vw,57px);white-space:normal;margin:15px 0 18px}.leadin .intro{max-width:50em;text-wrap:pretty}.side:last-child{gap:18px}
+#setup,.lane,.control,.side,.mini{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.control{justify-content:space-between}#setup{margin-bottom:14px}.side{gap:9px}.action-panel{display:grid;grid-template-columns:1.1fr 1fr;align-items:center}.action-panel .mainvid{aspect-ratio:4/3}.action-panel video{object-fit:contain}.readout{padding:22px;gap:12px}.readout select,#setup select{max-width:100%}.chart{display:block;width:100%;overflow:visible}.lane{gap:16px;color:var(--lo);font-size:13px}.lane b{font-weight:500}.lane i{display:inline-block;background:currentColor;width:15px;height:2px;vertical-align:middle;margin-right:5px}.readout output{font:14px var(--mono);color:var(--a)}.readout p{font-size:14px;line-height:1.7;min-height:3.4em}
+#channels{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin:19px 0}
+#channels button{min-width:0;background:var(--p);border:1px solid var(--line);border-radius:6px;padding:8px 9px 2px;text-align:left;color:var(--lo);font-size:13px}
+#channels button:hover,#channels button[aria-pressed="true"]{border-color:var(--a);background:#122d2c;color:var(--a)}
+#channels svg{width:100%;display:block}.bars{display:grid;grid-template-columns:1fr 1fr;gap:32px}.metric{padding:22px}.metric h3{font-size:18px;margin-bottom:15px}.metric label{display:grid;grid-template-columns:6em auto 5em;align-items:center;gap:8px;font-size:14px;color:var(--lo);margin:8px 0}.metric b{font:15px var(--mono);text-align:right;color:var(--fg)}
+.mini{justify-content:space-between}.mini+.intro{margin-top:20px}#review{padding-bottom:34px}.end{margin:22px 0 60px}table{width:100%}
+@media(max-width:890px){.action-panel,.bars{grid-template-columns:1fr}.readout{padding:16px}.wrap{width:91%}#channels{grid-template-columns:repeat(4,1fr)}#channels button{padding:6px;font-size:12px}#channels button:nth-child(8){grid-column:1}.metric{padding:13px}.bars{gap:10px}.leadin{padding-top:30px}.mini a{font-size:13px}.lane{font-size:12px;gap:10px}.side{gap:6px}#setup,.control{gap:7px}.bar .brand{font-size:15px}.bar .link{font-size:13px}.readout p,.intro{font-size:14px}.readout select,#setup select{font-size:13px;padding:8px}#channels{gap:5px}}
+</style><script type="module" src="action.mjs"></script>
+</head><body>
+<header><div class="wrap bar"><a class="brand" href="../#experiment">←　Physical AI</a><a class="link" href="#review">看留出结果 ↓</a></div></header>
+<main class="wrap">
+<section class="leadin"><div class="eyebrow">IMITATION LEARNING　 /　 真机示范</div>
+<h1>藏起指令，让模型接着做。</h1>
+<p class="intro">模型只知道任务名和双臂状态，能模仿示范者接下来半秒的动作吗？选一段录像，对比两者的指令。录像和示范指令只供你核对。</p>
+<div class="control" id="setup"><div class="side"><select id="task" aria-label="示范任务"></select><select id="method" aria-label="模仿策略"></select></div><div class="side"><button id="better" class="link">看改善最大的时刻</button><button id="worse" class="micro">找最大偏差</button></div></div>
+<div class="panel action-panel">
+<div class="stage"><div class="mainvid"><video playsinline muted preload="auto" id="movie"></video><div class="badge" id="stamp">载入实机记录</div></div>
+<div class="timeline"><button id="prev" aria-label="前一个决策">‹</button><output id="now"></output><input id="scrub" aria-label="决策时刻" type="range" min="0" max="100" value="0"><button id="next" aria-label="后一个决策">›</button></div></div>
+<div class="readout"><div class="control"><h3 id="focus">右夹爪</h3><output id="unit">原始标度</output></div>
+<div class="lane"><b style="color:white"><i></i>实测状态</b><b style="color:var(--c)"><i></i>示范指令</b><b style="color:var(--a)"><i></i>模型输出</b></div>
+<svg id="plot" class="chart" viewBox="0 0 412 182"></svg>
+<p id="detail"></p>
+<div class="rowlinks"><button id="show" class="link">看示范接下来的半秒 →</button><a id="record" href="../records/">逐帧复核 ↗</a></div>
+</div></div>
+<div class="under"><span>选择下方任意关节放大。每幅图纵轴独立缩放。</span><span id="where"></span></div>
+<div id="channels"></div>
+<p class="fine">画面来自各任务留作测试的第 0 局。白线截止到当前，彩线从当前向后延伸半秒。播放只展示示范者实际做了什么。模型生成的指令未下发到设备。</p>
+</section>
+<section class="chapter" id="review">
+<div class="eyebrow">HELD-OUT EPISODES　 /　 完整回合测试</div>
+<div class="heading"><h2>看见之前的运动，有多大帮助？</h2></div>
+<div class="mini"><select id="scope" aria-label="统计范围"></select><a class="link" href="imitation.csv" download>逐回合误差 CSV ↓</a></div>
+<p class="intro" id="stats"></p><div class="bars"></div><p class="fine" id="takeaway"></p>
+<details class="paper" open><summary>不同时间跨度，误差如何变化？</summary><div class="tabwrap"><table><thead><tr><th>距离当前</th><th>单帧 · 转角</th><th>历史 · 转角</th><th>单帧 · 夹爪</th><th>历史 · 夹爪</th></tr></thead><tbody id="timeline"></tbody></table></div>
+<p>表中转角按 12 个旋转关节求平均绝对误差，单位 rad。两个夹爪按原始标度单独计分。这些量衡量对示范指令的模仿程度。操作可能有多种解法，动作相近也不能保证完成任务。</p></details>
+<details class="paper"><summary>输入、训练与可复算文件</summary>
+<p>使用 ALOHA 和 Mobile ALOHA 的五套公开示范，由 LeRobot 提供。以每个任务原始回合号除以 5 的余数划分，余数为 0 的整局留作测试。相邻窗口允许重叠，间隔 5 帧。与上一项预测实验的留出方式不同，这里检验熟悉任务中的新示范。</p>
+<p>学习模型都接收任务类别和当前 14 维状态。历史版还包含当前与过去 1、3、5、10、15、25 帧的状态差。输出为每隔 100 毫秒的六组双臂指令，学习时减去当前状态。保持原位直接使用当前状态，线性模型对全部输入做岭回归。两个神经网络条件各自使用两层 128 单元的全连接网络，以三次不同初始化的均值作为输出。输入与目标只按训练集标准化，训练 30 轮。</p>
+<p>五个任务共用模型。统计时先对每局内各窗口取平均，再按回合、任务逐层等权。未评估底盘、视觉或真实执行。缺少物体状态时，单靠关节历史也可能判断错操作者的意图。</p>
+<div class="more"><a download href="imitate.py">模仿训练脚本 ↓</a><a download href="study.py">配套数据脚本 ↓</a><a download href="imitation.json">分项结果 ↓</a><a href="./#methods">原始数据与许可 ↗</a></div></details>
+</section>
+<div class="end rowlinks"><a class="sub" href="./">返回开度预测</a><a class="primary" href="../learn/">换到仿真，检验执行 ↗</a></div></main>
+</body></html>

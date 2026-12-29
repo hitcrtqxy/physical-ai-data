@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071418">
+<title>操作记录工作区 · Physical AI · 秦星宇</title>
+<meta name="description" content="逐帧对照操作画面与传感器信号。截取同一段数据，测试采样、导出与原记录复核。">
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header><div class="wrap">
+<a href="../#records" class="brand"><img src="../mark.svg" alt="">Physical AI <span> /　操作记录工作区</span></a>
+<div class="row small"><button id="read">载入片段</button><button id="share">复制链接</button><a href="../#records" class="back">返回主页 ↗</a></div>
+<input hidden type="file" id="file" accept=".json,application/json">
+</div></header>
+<div role="status" id="toast" hidden></div>
+<main class="wrap">
+<div id="loading">正在读取操作记录…</div>
+<article id="studio" hidden>
+<section class="intro">
+<div class="guide"><span class="eyebrow" id="source"></span><h1 id="question"></h1><p id="hint"></p></div>
+<div class="picker">
+<div class="row spread"><label for="record">切换记录</label><span id="count" class="digits"></span></div>
+<select id="record"></select></div>
+</section>
+<div class="lab">
+<section class="screen">
+<div class="row spread">
+<label for="view" id="mediaName">画面</label><div class="row"><select id="clock" aria-label="对齐方式" hidden><option value="nearest">最近一帧</option><option value="past">只看过去</option></select><select id="view" aria-label="切换视角"></select></div>
+</div>
+<div id="media" aria-label="切换单画面可放大观察"></div>
+<div class="transport">
+<div class="row spread">
+<div class="row"><button id="play" class="accent" aria-label="播放">▶</button><button id="minus" aria-label="上一行">‹</button><button id="plus" aria-label="下一行">›</button>
+<output id="time" class="digits"></output></div>
+<select id="speed" aria-label="播放速度"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+</div>
+<input id="scrub" aria-label="拖动定位数据行" type="range" min="0" step="1">
+<div class="row spread" id="readout"><span id="counter"></span><span id="sync"></span></div>
+</div>
+</section>
+<section class="signals">
+<div class="row spread"><span>同步信号</span><div class="row"><button id="focus" aria-pressed="false">放大选区</button><button id="max">定位峰值</button></div></div>
+<div id="plots">
+<div class="plot"><div class="row spread"><select id="c0" aria-label="第一路信号"></select><output class="digits" id="v0"></output></div><canvas id="p0" aria-label="拖动第一路信号定位"></canvas></div>
+<div class="plot"><div class="row spread"><select id="c1" aria-label="第二路信号"></select><output class="digits" id="v1"></output></div><canvas id="p1" aria-label="拖动第二路信号定位"></canvas></div>
+</div>
+<div id="moments" class="row"></div>
+</section>
+</div>
+<section class="clip">
+<div class="interval">
+<div class="row spread"><strong>当前选区</strong><output id="span" class="digits"></output></div>
+<div id="scale"><div></div><input id="begin" type="range" min="0" step="1" aria-label="选区首行"><input id="end" type="range" min="0" step="1" aria-label="选区末行"></div>
+<div class="row"><button id="a">设为起点</button><button id="b">设为终点</button><button id="repeat">重播选区</button><button id="all">全段</button></div>
+</div>
+<div class="notes">
+<div class="row spread"><label for="note">片段批注</label><small>仅写入本机文件，链接不含批注</small></div>
+<input type="text" id="note" maxlength="500" placeholder="记录观察或待核对的问题">
+<div class="row"><a class="cta" href="#sample">用选区做实验 ↓</a><button id="csv">导出 CSV</button><button id="save" class="accent">保存 JSON</button></div>
+</div>
+</section>
+<p id="state"></p>
+<section class="delta" id="timing" hidden>
+<div><span class="eyebrow">OBSERVATION　/　01</span>
+<h2>这时，哪些画面已拍到？</h2>
+<p id="toffset"></p></div>
+<div><div id="offsets"></div><div id="offsetLegend"></div></div>
+</section>
+<section id="sample">
+<div class="row spread head"><div>
+<span class="eyebrow">SIGNAL RECONSTRUCTION</span>
+<h2>只留下几个点，能还原这段变化吗？</h2>
+</div>
+<div class="row"><select id="channel" aria-label="选择实验信号"></select><select id="budget" aria-label="保留点数"><option value="4">4 点</option><option value="8">8 点</option><option value="16" selected>16 点</option><option value="32">32 点</option><option value="64">64 点</option></select></div>
+</div>
+<p id="summary"></p>
+<div id="result">
+<div class="legend"><span>原始信号</span><span>均匀保留</span><span>按误差补点</span></div>
+<canvas id="comparison" aria-label="选区信号重建图，点击可指定一个优先保留点"></canvas>
+<div class="row spread" id="manual"><span>在曲线上点选一个时刻，让均匀方案优先保留这一行。</span><button id="undo" hidden>取消手选</button></div>
+<div class="tablewrap"><table>
+<thead><tr><th>保留方式</th><th>峰值损失</th><th>峰时偏移</th><th>平均绝对误差</th></tr></thead><tbody id="results"></tbody>
+</table></div>
+<p id="insight"></p>
+</div>
+<div class="row links"><button id="valid" hidden></button><button id="exportFit">下载重建明细 CSV</button><a href="../trials/">另看 7 个固定窗口的采样实验 ↗</a></div>
+<details><summary>实验方法与适用范围</summary>
+<p>按当前选区的实际行号计算，首尾均计入。均匀方案在行号上等距取整。误差方案从首尾开始，每次加入与当前插值差异最大的一行。手选方案在均匀方案中，用指定行替代时间上最近的内点，首尾不动。三者均保留相同数量的真实读数，以时间戳为横轴，在相邻点间线性插值。</p>
+<p>峰值取最大读数，若有并列，取最早出现的一行。峰时偏移为重建峰时减原峰时。误差在全部原始时刻计分。选区有缺值时不补值，请调整区间。补点需要先看到整段曲线，衡量的是离线压缩效果，无法据此推断在线采集效率或机器人学习收益。</p></details>
+</section>
+<section class="more">
+<details id="raw"><summary>当前数据行与字段</summary><p id="columns"></p><pre id="json"></pre></details>
+<details id="info"><summary>数据来源、处理与许可</summary><p id="sourceText"></p><p id="description"></p><p id="scope"></p><p id="alignment"></p><div class="row links"><a id="dataset" target="_blank" rel="noopener">数据主页 ↗</a><a id="licence" target="_blank" rel="noopener"></a></div></details>
+<details><summary>导出、恢复与旧版兼容</summary>
+<p>播放或拖动曲线，设定首尾行。保存 JSON 可保留选区内的全部原始字段、批注、视角与信号设置。顶部「载入片段」会读取本地文件，将行号、内容、数据版本与相应公开记录核对。视频需要联网读取。CSV 仅用于分析，不含批注。</p>
+<p>新格式 physical-ai.review/2 用从零开始的行号，包含首尾。旧首页 physical-ai.review/1 可直接载入。旧工作区 operation-clip/1 用秒，包含起点、不含终点。载入时保留原时间边界与行号。旧版白瓶保留原始预测及缺失行，两版不互换。</p>
+<p>旧版工作区文件最多 56 字批注，单视角，不含播放速度或对时方式。向旧版工作区导出多画面时默认选择首视角。</p>
+<div class="row links"><button id="legacy">导出旧格式</button><a id="old" href="../workbench.html#studio">旧版七条记录 ↗</a></div>
+</details>
+</section>
+</article>
+</main>
+<footer class="wrap row spread"><a href="../#records">← 返回 Physical AI</a><a id="next" href="../#interaction">前往虚实交互 →</a></footer>
+<script type="module" src="studio.mjs"></script>
+</body>
+</html>
