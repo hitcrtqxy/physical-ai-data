@@ -8,8 +8,8 @@
 <link rel="icon" href="../mark.svg">
 <link rel="stylesheet" href="replay.css">
 <link rel="stylesheet" href="lab.css">
-<link rel="stylesheet" href="suite.css">
-<script type="module" src="suite.mjs"></script></head>
+<link rel="stylesheet" href="suite.css?pairs=1">
+<script type="module" src="suite.mjs?pairs=1"></script></head>
 <body>
 <header><a href="../#policy">←　Physical AI</a><span>PUSHT　 /　 POLICY LAB</span><a href="#methods">数据与复现 ↓</a></header>
 <main><section class="intro"><div class="over">二维推块　 /　 300 个新起点　 /　 状态输入</div>
@@ -20,6 +20,7 @@
 <div class="cap"><div><label>左 <select id="left" aria-label="左侧策略"></select></label><label>右 <select id="right" aria-label="右侧策略"></select></label></div><button id="copy">复制此刻</button></div>
 <div id="compare"></div>
 <p class="fine" id="explain">曲线表示覆盖率。点曲线定位，或拖动时间轴。成功一侧在终点停下。画面由仿真记录重绘。</p>
+<div id="alternate" hidden><span>保持初态 <b id="sameSeed">5050</b>，切换训练种子</span><div><button data-train="17">17</button><button data-train="43">43</button><button data-train="89">89</button><a href="#paired">看配对 ↓</a></div></div>
 </article>
 <aside><div class="over">快速对照</div>
 <div class="options"><button data-pair="0">精细样本改变了什么？</button><button data-pair="1">一次没有成功的对位</button><button data-pair="2">同一数据，换个学习目标</button><button data-pair="3">与解析控制器相比</button></div>
@@ -34,7 +35,20 @@
 <div id="density"><figure><figcaption>全域采样</figcaption><canvas width="512" height="420" id="broad"></canvas></figure><figure><figcaption>混入精细对位</figcaption><canvas width="512" height="420" id="fine"></canvas></figure></div>
 <p class="fine">每个点是训练时目标相对积木质心的平面偏差（积木坐标系），十字为目标。两图同尺度，省略角度与推杆位置。训练种子 17，每图展示实际生成的 4,096 个状态。<a href="distribution.py" download>复算散点 ↓</a></p>
 <div class="rates"><div><b>16.9%</b>全域组　152 / 900</div><div><b>98.4%</b>混合组　886 / 900</div></div>
-<p>三次训练都出现了明显提升。混合组仍有 14 回合没有完成，全部来自同一个训练种子。<button id="failed">回放一次失败 ↑</button></p>
+<div id="paired">
+<h3>把起点和训练种子一一配对</h3>
+<p>900 对回合中，735 对只有混合组成功，反过来的仅有 1 对。混合组仍有 14 次没完成，全部出现在训练种子 43。选择一种结果看实例。</p>
+<div class="pairBreak">
+<a data-jump href="?l=wide-17&amp;r=mixed-17&amp;seed=5000&amp;step=129"><strong>735</strong>仅混合组成功 ↗</a>
+<a data-jump href="?l=wide-17&amp;r=mixed-17&amp;seed=5050&amp;step=179"><strong>151</strong>两组都成功 ↗</a>
+<a data-jump id="failed" href="?l=wide-43&amp;r=mixed-43&amp;seed=5014&amp;step=264"><strong>13</strong>两组都超时 ↗</a>
+<a data-jump href="?l=wide-43&amp;r=mixed-43&amp;seed=5050&amp;step=164"><strong>1</strong>仅全域组成功 ↗</a>
+</div>
+<div class="specific"><span class="over">初态 5050　 /　 唯一的反例</span>
+<h3>同一个起点，换一次训练，结局会变吗？</h3>
+<p>训练种子为 43 时，全域组在第 131 步成功。混合组在第 164 步最接近目标，覆盖率只有 94.69%。保持起点不变，换另两次训练得到的策略再看。</p>
+<div class="seeds"><a data-jump href="?l=wide-17&amp;r=mixed-17&amp;seed=5050&amp;step=179">种子 17　都成功 ↑</a><a data-jump href="?l=wide-43&amp;r=mixed-43&amp;seed=5050&amp;step=164">种子 43　仅全域成功 ↑</a><a data-jump href="?l=wide-89&amp;r=mixed-89&amp;seed=5050&amp;step=42">种子 89　仅混合成功 ↑</a></div></div>
+</div>
 <details><summary>逐次结果、控制变量与区间</summary>
 <table><thead><tr><th>训练种子</th><th>全域</th><th>混合</th><th>混合平均步数</th></tr></thead><tbody>
 <tr><td>17</td><td>84 / 300</td><td>300 / 300</td><td>109.84</td></tr>

@@ -24,6 +24,21 @@ async function init(){
   const a=plans.findIndex(p=>p[0]===l&&p[1]===r&&p[2]===seed)
   presets.forEach((b,i)=>b.setAttribute('aria-pressed',a===i))
   $('why').textContent=a>=0?plans[a][4]:l===r?'两侧选择了相同策略，轨迹重合。':'同起点回放。下方显示各策略在全部 300 个起点的成功次数。'
+  const pair=l.startsWith('wide-') && r==='mixed-'+l.slice(5)
+  $('alternate').hidden=!pair
+  if(pair){
+   $('sameSeed').textContent=k
+   for(const b of document.querySelectorAll('[data-train]')){
+     const id=b.dataset.train
+     b.setAttribute('aria-pressed',id===l.slice(5))
+     b.onclick=()=>select('wide-'+id,'mixed-'+id,k,race.pos)
+   }
+   if(k===5050)$('why').textContent=({
+    '17':'同一起点。全域组在第 136 步、混合组在第 179 步到位。',
+    '43':'唯一仅全域成功的一对。混合组在第 164 步达到最高覆盖率 94.69%，仍差约 0.31 个百分点。',
+    '89':'同一起点。混合组第 42 步成功，全域组用完 300 步仍未到位。'
+   })[l.slice(5)]
+  }
   const counts=leg.map(()=>[])
   btns.forEach((b,i)=>{
    const t=2*table[l][i].ok+table[r][i].ok
@@ -53,7 +68,16 @@ async function init(){
   if(go)$('panel').scrollIntoView({block:'center'})
  }
  presets.forEach((b,i)=>b.onclick=()=>preset(i,true))
- $('failed').onclick=()=>preset(1,true);$('sourceTrial').onclick=()=>preset(2,true)
+ for(const link of document.querySelectorAll('[data-jump]'))link.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||e.button!==0)return
+  e.preventDefault()
+  const args=new URL(link.href).searchParams
+  history.replaceState(null,'',location.pathname+location.search)
+  select(args.get('l'),args.get('r'),+args.get('seed'),+args.get('step'))
+  $('panel').scrollIntoView({block:'center'})
+  $('left').focus({preventScroll:true})
+ }
+ $('sourceTrial').onclick=()=>preset(2,true)
  left.onchange=right.onchange=()=>select(left.value,right.value,k)
  $('seed').onchange=()=>{const v=+$('seed').value;if(valid(v))select(L,R,v);else $('seed').value=k}
  $('prev').onclick=()=>select(L,R,k===5000?5299:k-1);$('next').onclick=()=>select(L,R,k===5299?5000:k+1)

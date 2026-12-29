@@ -20,3 +20,15 @@ input[type=range]{display:block;width:100%;margin:15px 0;accent-color:var(--a)}#
 @media(max-width:980px){.options button{font-size:12px}.cap label+label{margin:0}}
 @media(max-width:890px){.split{grid-template-columns:1fr;gap:24px}#grid{gap:5px}.options button{font-size:14px}}
 @media(max-width:640px){.motion{grid-template-columns:1fr;gap:19px;padding:17px}#grid{grid-template-columns:repeat(15,1fr);gap:4px}.panel{padding:13px}.rates div{padding:12px;font-size:12px}.options button{font-size:12px}.cap select{font-size:12px;max-width:28vw;padding:5px 2px}.cap{gap:8px}#copy{margin-left:auto}.curve{height:67px}#density figcaption{font-size:13px}.rates{gap:10px}.race figcaption{min-height:37px}.race figure>div{font-size:11px}.intro{padding-top:23px}}
+#paired{scroll-margin-top:28px}#paired h3{margin:0;line-height:1.45;font-size:clamp(18px,2vw,23px)}
+.pairBreak{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.pairBreak a,.specific{background:#101d26;border:1px solid var(--line);border-radius:9px;padding:14px 18px;font-size:14px;color:#b8cdd7}
+.pairBreak strong{display:block;font:600 28px/1.45 var(--mono);color:var(--a)}
+.pairBreak a:nth-child(2) strong{color:#d0b3ff}.pairBreak a:nth-child(3) strong{color:#9eb0be}.pairBreak a:last-child strong{color:var(--b)}
+.specific{padding:22px}.specific .over{display:block;margin:1px 0 10px}.specific h3{color:#f1f6fc}.specific p{margin:10px 0 15px}
+.seeds,#alternate:not([hidden]),#alternate div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seeds a,#alternate button{border-radius:6px;background:#192b36;padding:5px 11px;border:1px solid #2e454f;font-size:13px}
+#alternate:not([hidden]){border-top:1px solid var(--line);padding-top:12px;justify-content:space-between;margin-top:14px;font-size:13px;color:#c9d8e1}
+#alternate button{padding:3px 10px;color:#c6d6db}
+#alternate button[aria-pressed=true],#alternate button:hover,.seeds a:hover,.pairBreak a:hover{border-color:var(--a);color:var(--a)}
+@media(max-width:740px){.pairBreak{grid-template-columns:1fr 1fr;gap:8px}.pairBreak a{font-size:12px;padding:10px 12px}.specific{padding:15px}.seeds a{font-size:12px;padding:6px 8px}#alternate:not([hidden]){font-size:12px}}
