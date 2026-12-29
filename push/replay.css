@@ -1,0 +1,7 @@
+.race{display:grid;grid-template-columns:1fr 1fr;gap:4%}.race figure{margin:0;min-width:0}.race canvas{width:100%;display:block;border-radius:6px;aspect-ratio:1}.race figcaption,.race figure>div,.ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.race figcaption{font-size:15px;font-weight:550;margin:0 0 12px}.race figure>div{font-size:13px;color:#b6c7d2;margin:9px 0 0}.ctl{margin-top:14px;flex-wrap:nowrap}.ctl output,.race b{font:14px var(--mono);white-space:nowrap}.ctl input{min-width:0;width:100%;accent-color:#67ebcf;flex:1;margin:0 5px}.ctl button,.ctl select{font-size:14px;white-space:nowrap;background:#1b313b;border:1px solid #39525b;color:#eaf7ff;border-radius:6px;padding:6px 11px}.ctl button{color:#78f7d7}.ctl button:hover{background:#21433f}.ctl select{padding:6px}.ctl button,.ctl select,.ctl input{cursor:pointer}
+@media(max-width:600px){.race figcaption,.race b,.ctl button,.ctl select,.ctl output{font-size:12px}.race figcaption{gap:4px;margin-bottom:6px}.race figure>div{font-size:11px;line-height:1.55}.ctl{gap:5px}.ctl button{padding:6px 9px}.ctl select{padding:6px 1px}.race{gap:3%}}
+[aria-busy=true]:has(.race),.unavailable{position:relative}
+[aria-busy=true]>.race,[aria-busy=true]>.curve,.unavailable>.race,.unavailable>.curve{visibility:hidden}
+[aria-busy=true]:has(.race)::before,.unavailable::before{content:"载入同起点轨迹…";position:absolute;text-align:center;top:35%;left:0;width:100%;color:#adbec7;font-size:14px}
+.unavailable::before{content:"轨迹暂时无法加载，请切换起点重试。"}
+.ctl :disabled{opacity:.5;cursor:default}

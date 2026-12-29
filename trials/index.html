@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090f16">
+<title>留住峰值，会丢掉什么？ · 采样实验 · Physical AI</title>
+<meta name="description" content="用同一批公开操作信号、同样多的点，比较两种取样方法。查看每一条曲线中的成功与反例，自己改动一个点，复算全部 21 组对照。">
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="./study.css">
+</head>
+<body>
+<header><div class="wrap bar">
+<a class="brand" href="../#experiment"><img src="../mark.svg" width="26" height="26" alt="">Physical AI <span>/　采样实验</span></a>
+<nav><a href="#all">全部对照</a><a href="#method">方法与数据</a><a href="../#experiment">← 返回项目</a></nav>
+</div></header>
+<main class="wrap">
+<section class="intro">
+ <div><p class="eyebrow">04　/　SAMPLING STUDY</p>
+ <h1>留住峰值，<wbr>会丢掉什么？</h1>
+ <p>用有限的点还原六秒操作，比较等时取样与在信号变化处加密取样。</p></div>
+ <a class="stat" href="#all" title="跳到全部对照">
+  <div><div class="big" id="peakWins">–</div><span>加密后峰高更准</span><i id="dotsA"></i></div>
+  <div><div class="big" id="maeLoss">–</div><span>加密后整段误差更大</span><i id="dotsB"></i></div>
+ </a>
+</section>
+<noscript>请启用 JavaScript 查看曲线。也可在页面底部下载 Python 脚本复算。</noscript>
+<div id="busy" role="status">正在核对六条公开记录…</div>
+<section id="bench" hidden>
+<div class="deck">
+ <div class="filters">
+  <label>操作片段　<select id="case" aria-label="选择操作片段"></select></label>
+  <div class="dots"><span>保留点数</span><div class="group" id="sizes" role="group" aria-label="保留点数"></div></div>
+  <a id="share" href="./" title="复制包含当前选点的链接">复制链接</a>
+ </div>
+ <div class="panel">
+  <div class="left">
+   <figure>
+    <video id="movie" muted playsinline preload="auto" aria-label="操作视频，使用下方播放键或拖动曲线播放"></video>
+    <div class="badge" id="source"></div>
+    <div id="videoError" hidden>视频暂不可用，仍可查看数据。</div>
+   </figure>
+   <div class="side">
+    <div id="signal"></div>
+    <div class="reading"><b id="amount"></b> <small id="unit"></small></div>
+    <div class="timebar">
+     <button type="button" id="play">▶ 播放</button>
+     <output id="now"></output>
+     <select id="speed" aria-label="播放速度">
+      <option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1.0×</option>
+     </select>
+    </div>
+    <div class="pin">定位到</div>
+    <div id="jumps">
+     <button id="peak">原峰值</button><button id="jumpU">均匀最大误差</button><button id="jumpC">加密最大误差</button>
+    </div>
+   </div>
+  </div>
+  <div class="plots">
+   <div class="legend"><span class="raw">原始信号</span><span class="unif">等时均匀</span><span class="adapt">变化加密</span><span class="extra" id="personal" hidden>换一点</span></div>
+   <div id="canvasBox"><canvas id="chart" aria-label="各方法的重建曲线和取样点，下方时间滑块可逐点复核"></canvas>
+    <div id="cursor"></div>
+   </div>
+   <input id="scrub" type="range" min="0" step="1" aria-label="逐个采样时刻查看原始信号与重建值">
+   <div class="rowTitle"><span id="summary"></span><span>拖动曲线定位画面</span></div>
+   <table class="scores">
+    <thead><tr><th id="scale" scope="col">原标度</th><th scope="col">光标处</th><th scope="col">保留峰值</th><th scope="col">峰值损失 ↓</th><th scope="col">整段误差 ↓</th></tr></thead>
+    <tbody id="results"></tbody>
+   </table>
+   <div class="gapRead">
+    <span>峰值时刻偏移</span><button id="uTime" class="unif"></button><button id="cTime" class="adapt"></button>
+   </div>
+  </div>
+ </div>
+ <div class="result">
+  <div><p id="verdict" aria-live="polite"></p><p id="moment"></p></div>
+  <div id="chips">
+   <button data-pick="open:16">看取舍</button><button data-pick="open:8">看反例</button><button data-pick="cabinet:16">看双赢</button>
+  </div>
+ </div>
+ <div class="try">
+  <div class="action"><button id="manual" aria-expanded="false" aria-controls="trial">＋ 动手换一个点</button>
+  <button id="currentCsv">本段曲线 CSV ↓</button></div>
+  <div id="trial" hidden>
+   <p>从均匀方案出发，把距离光标最近的一个点换到光标位置。先试试原峰值，再换到最大误差处。每次都只换一个点，总点数不变。</p>
+   <div class="action"><div><button id="apply">替换到光标位置</button><button id="best">直接换到原峰值</button></div>
+   <span class="extra" id="swap"></span></div>
+   <p id="cost" role="status"></p>
+  </div>
+ </div>
+</div>
+<p class="notice" id="warning"></p>
+</section>
+<section id="all">
+ <p class="eyebrow">01　/　FULL RESULTS</p>
+ <div class="head"><h2>七个片段，三档预算</h2><button id="statsCsv" disabled>全部结果 CSV ↓</button></div>
+ <p>每格对比同一段信号。左边看峰值损失，右边看整段平均绝对误差。点击任一格，回到对应画面。</p>
+ <div class="legend key"><span class="adapt">加密误差小</span><span class="unif">均匀误差小</span></div>
+ <table class="grid"><thead><tr><th>操作</th><th>8 点</th><th>16 点</th><th>32 点</th></tr></thead><tbody id="matrix"></tbody></table>
+ <p class="notice" id="groupSummary"></p>
+</section>
+<section id="method">
+ <p class="eyebrow">02　/　METHOD</p>
+ <div class="head"><h2>复现这次对照</h2><a class="outline" href="./reproduce.py" download>Python 脚本 ↓</a></div>
+ <div class="explain">
+  <article><h3>01　怎么算误差？</h3>
+  <p>从原信号按时间线性插值，取得指定个数的时间和值。相邻点之间以直线重建，外侧沿用最近点。峰值损失等于原最大值减去保留点的最大值。整段误差取各原始时刻重建值与原值之差的绝对值再平均。两者都越小越好。时刻偏移取最高采样点时间减原峰时刻，若并列取最早者。这只衡量两个最大值出现的时间差，不等于设备延迟。</p></article>
+  <article><h3>02　哪些信息可以提前看到？</h3>
+  <p>均匀法在等长时间格的中点取样。加密法预先查看整段信号，在每个时刻比较前后各 60 毫秒的差值，按变化量分配更多点。“换一点”以原峰值为初始选择，故必然保留峰高，只作为对照。相同点数未计入时间戳存储及计算成本。</p></article>
+  <article><h3>03　为什么需要看反例？</h3>
+  <p>变化最快的时刻可能在上升或下降途中，离峰顶还有一段距离。采样点向这些区域集中，其他区域的间隔就会变长。增加点数也会改变原有取样时刻，峰值误差未必单调减小。</p></article>
+  <article><h3>04　机器人会因此做得更好吗？</h3>
+  <p>这里只比较单通道信号的离线保真度。高峰不一定是关键动作，低平均误差也不能保证操作成功。还需用有动作标签和评测环境的任务，固定训练预算和策略，在未参与训练的场景中比较成功率与失败原因。</p></article>
+ </div>
+ <details><summary>窗口、公式与复现说明</summary>
+  <p>保持主页窗口，取 Hoi! 开门 [1.2, 7.2) 秒和关门 [10.2, 16.2) 秒的补偿力模 fn，约 100 Hz。ALOHA 与 Mobile ALOHA 的五个本站节选各取正中六秒，信号为 50 Hz 的右夹爪状态与指令绝对差 |rs − rc|，按帧对齐，不作延迟校正。时间均相对本站节选起点。每个窗口在 8、16、32 点下各做一次对照。</p>
+  <p>在每个原始时刻 t 计算 |f(t+0.06) − f(t−0.06)|，做居中 11 点滑动平均（缺项补零）后平方，所得序列再加上自身均值的 8% 得到权重。累加权重至当前项中心，再除以总权重得到概率坐标。对 i = 0 … n−1，把 (i+0.5)/n 反插值到时间轴。11 点在两种采样率下的时间跨度不同。所有插值均使用同一边界规则。</p>
+  <p>下载脚本，使用 Python 3.9 或更新版本，执行 <code>python3 reproduce.py &gt; trials.csv</code>。脚本读取本站六个 JSON 并核对 SHA-256，或用 <code>--root 本站根目录</code> 离线复算。无需安装依赖。每个窗口与点数有均匀、加密、换到原峰值三行，共 63 行。自选替换只计入本段曲线下载，未开启时该列默认换到原峰值。</p>
+ </details>
+ <details><summary>来源、处理与许可</summary>
+  <p>Hoi! © 2025–2026 Tim Engelbracht, René Zurbrügg, Matteo Wohlrapp, Martin Büchner, Abhinav Valada, Marc Pollefeys, Hermann Blum, Zuria Bauer · ETH Zurich 等。片段经裁剪、对齐、转码、局部遮挡和信号派生。画面按力传感器观测关联的 RGB 源时间戳匹配。原始记录时钟间仍有离散误差。</p>
+  <p>ALOHA / Mobile ALOHA · Zhao 等、Fu 等，LeRobot 提供公开数据版本。五个任务均取第 0 条示范的高位视图，经节选、转码与信号派生。以下源数据文件保留各自授权、处理记录和时间信息。</p>
+  <div id="sources"></div>
+ </details>
+</section>
+</main><footer><div class="wrap bar"><a href="../#experiment">← 返回 Physical AI</a><a href="../push/">继续看策略学习 →</a></div></footer>
+<script type="module" src="./view.mjs"></script></body></html>

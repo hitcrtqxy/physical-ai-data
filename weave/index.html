@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>双手织形 · Physical AI</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090f16">
+<meta name="description" content="十指牵动五束光丝。用四视角双手重建、触控或摄像头编织自己的动态作品，回放并导出控制轨迹。">
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="studio.css">
+<script type="module" src="studio.mjs"></script>
+</head>
+<body>
+<main>
+<header><a href="../#grip"><svg viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>交互实验室</a><span>PHYSICAL AI　/　MOTION LOOM</span></header>
+<div class="intro">
+ <div><h1>双手织形</h1><p>十指牵动五束光丝。拉开双手，改变织面的宽度。捏合指尖，拨出波纹。</p></div>
+ <nav aria-label="输入来源">
+   <button id="demo" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M5 3v18l15-9Z"/></svg>双手示范</button>
+   <button id="touch" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 13V5a2 2 0 0 1 4 0v5h3c4 0 5 2 5 5l-2 6H9l-6-7q1-3 6-1Z"/></svg>触控创作</button>
+   <button id="cam" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 5h12v14H3ZM15 9l6-3v12l-6-3"/></svg><span id="webcam">开摄像头</span></button>
+ </nav>
+</div>
+<article>
+ <section id="room">
+  <div class="tools" aria-label="三种织法">
+   <div class="patterns">
+    <button data-style="0" aria-pressed="true"><svg viewBox="0 0 28 24"><path d="M2 11q6-12 12 0t12 0M2 15q6-12 12 0t12 0"/></svg>流绸</button>
+    <button data-style="1" aria-pressed="false"><svg viewBox="0 0 28 24"><path d="M2 13q6-17 12 0t12 0M2 13q6 17 12 0t12 0"/></svg>螺旋</button>
+    <button data-style="2" aria-pressed="false"><svg viewBox="0 0 28 24"><ellipse cx="14" cy="12" rx="6" ry="9" transform="rotate(42 14 12)"/><path d="M2 12h24"/></svg>回环</button>
+   </div>
+   <button id="pluck"><svg viewBox="0 0 24 24"><path d="M1 12h6l3-8 4 16 3-8h6"/></svg>拨动</button>
+  </div>
+  <canvas id="loom" tabindex="0" aria-label="拖动两端控制光丝。键盘用 WASD 和方向键分别移动，空格拨动。"></canvas>
+  <div class="edge"><span id="origin">HO-Cap × HAND</span><span id="hint">拖动光丝即可接管</span>
+    <button id="snapshot" title="保存当前织面 PNG"><svg viewBox="0 0 24 24"><path d="M3 15v5h18v-5M12 3v12m-5-5 5 5 5-5"/></svg>存图</button>
+  </div>
+  <div id="message" role="status" hidden></div>
+ </section>
+ <aside>
+  <div class="source">
+   <div class="head"><b id="src">双手交接白瓶</b><output id="frame">F000</output></div>
+   <div class="preview" id="preview">
+    <video id="movie" muted playsinline preload="auto"></video>
+    <video id="live" muted playsinline hidden></video>
+    <canvas id="skeleton"></canvas>
+   </div>
+   <div id="manual" hidden>
+    <svg viewBox="0 0 150 72" aria-hidden="true"><path d="M15 36C54 -17 96 89 135 36M15 36C54 89 96 -17 135 36M15 36L135 36"/><circle cx="15" cy="36" r="8"/><circle cx="135" cy="36" r="8"/></svg>
+    <p id="instructions">双指分别拖动两端。按住不动逐渐收拢，松开重新展开。</p>
+   </div>
+  </div>
+  <div class="signals">
+   <div class="head"><b id="metric">拇指与食指间距</b><span id="unit">mm</span></div>
+   <div class="read"><span>青</span><div><i id="a"></i></div><output id="ax">—</output></div>
+   <div class="read amber"><span>橙</span><div><i id="b"></i></div><output id="bx">—</output></div>
+   <canvas id="gaps" aria-label="两只手的指尖间距曲线。竖线标出当前帧。"></canvas><p id="readme">右机画面叠加同帧预测。两手分开展示，便于观察手指的动作。</p>
+   <a id="mirror" href="../mirror/?frame=0">查看这一帧的三维重建 ↗</a>
+  </div>
+ </aside>
+ <section class="timeline">
+  <button id="play" aria-label="暂停"><svg viewBox="0 0 24 24"><path id="cmd" d="M7 5v14m10-14v14"/></svg></button>
+  <div class="rail" id="rail">
+   <input type="range" id="position" aria-label="源帧" min="0" max="359" step="1" value="0">
+   <div class="marks" id="marks">
+    <button data-f="49">拿起</button><button data-f="160">交接</button><button data-f="265">放下</button>
+   </div>
+  </div>
+  <output id="time">0.00 s</output>
+  <button id="speed" aria-label="切换回放速度">1×</button>
+  <button id="reset" title="重新开始" aria-label="重新开始"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"/></svg></button>
+ </section>
+</article>
+<section class="recorder">
+ <button id="record"><i></i><span>录下动作</span></button>
+ <div><b id="elapsed">00:00</b><span id="recNote">最多 30 秒，只记录控制轨迹</span></div>
+ <div class="recordBtns">
+  <button id="replay" disabled>回放作品</button>
+  <button id="csv" disabled>导出 CSV ↓</button>
+ </div>
+</section>
+<details>
+ <summary>操作指南、数据来源与局限</summary>
+ <div>
+  <p><b>三种输入</b>　示范中，右机画面的关节来自四视角 HAND 离线重建。拖动时间轴对照每帧，也可直接拖动光丝接管。触控模式下，指尖按住收拢，松开展开。键盘用 WASD 和方向键分别移动两端，空格拨动，按住 Q 或 M 捏合。</p>
+  <p><b>相机隐私</b>　只在点击开启后请求视频权限，从 jsDelivr 和 Google 下载 MediaPipe 组件，在本机识别双手。镜像显示，跟踪靠近上次位置的手。短暂丢失时保留最后的位置，双手交叉可能换色。停止、切换模式或离开时关闭镜头。单目估计与 HAND 独立。</p>
+  <p><b>输入映射</b>　五束光丝两端分别跟随同名指尖。两掌的间距经过调整，便于观察交接时的双手。示范中，指尖张开程度由拇指与食指的三维间距换算。摄像头用相对掌宽的比例。收拢后触发一次拨动，张开可以再次触发。丝线具有虚拟惯性和阻尼，织法驱动额外起伏，不能据此推断接触或受力。</p>
+  <p><b>作品与导出</b>　录下的控制信号留在当前页面内，重新录制会替换上次作品。CSV 按每个模拟步记录时间、来源、示范帧号、织法、拨动、跟踪可见性、张开程度、两端及十个控制点的虚拟坐标，步长 1/30 秒。横轴向右、纵轴向下、深度朝向观察者，单位是相对尺度。轨迹不含影像，不代表机器人指令。存图只保存织面。</p>
+  <p><b>素材署名</b>　<a href="https://irvlutd.github.io/HOCap/" target="_blank" rel="noopener">HO-Cap</a> · Jikai Wang 等，<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>。训练片段选取、模糊处理与关节投影。双手为 HAND 研究预测，颜色代表两个模板，不能保证每一帧真实侧别。</p>
+ </div>
+</details>
+</main>
+</body>
+</html>

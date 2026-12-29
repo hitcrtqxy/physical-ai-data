@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090f16">
+<title>双手数据质检 · 白瓶交接 ｜ Physical AI</title>
+<meta name="description" content="同一只手，相隔一帧。把 360 帧双手预测里的大幅位移投回四个相机，复核并导出判读记录。">
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="./inspect.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="back" href="../#hand"><svg viewBox="0 0 20 20"><path d="M9 4L3 10L9 16M3 10H17"/></svg>返回项目</a>
+<span class="brand">PHYSICAL AI <i>/</i> INSPECTION</span>
+<div class="ops">
+<button id="import" disabled>载入记录</button><input type="file" accept=".json,application/json" hidden id="file">
+<button class="primary" id="export" disabled><svg viewBox="0 0 20 20"><path d="M10 2V13L6 9M10 13L14 9M3 13V17H17V13"/></svg>导出质检单</button>
+</div></div></header>
+<main class="wrap">
+<div class="intro">
+<div><div class="eyebrow">HO-CAP　/　双手交接白瓶</div>
+<h1>指尖真的移动了这么远吗？</h1>
+<p>对照前后帧，切换机位看手指。大幅位移提醒你检查画面，是否可信由你判断。</p></div>
+<div class="identity">HAND 离线预测 · 该片段参与过训练<br><span>360 帧　/　30 fps　/　4 路 RGB</span></div>
+</div>
+<div role="status" id="initial">正在核对手部坐标和四机标定…</div>
+<div id="app" hidden>
+<div class="desk">
+<section class="visual">
+<div class="row">
+<div class="pin"><strong id="camera">俯拍</strong><span id="time"></span></div>
+<div class="seg" aria-label="画面显示方式"><button data-show="clean">原图</button><button data-show="trace" aria-pressed="true">指尖</button><button data-show="bones">骨架</button></div>
+<button class="light" id="zoom" aria-pressed="true">看全幅</button>
+</div>
+<div class="pair">
+<figure><canvas id="before" width="720" height="480"></canvas><figcaption id="fA"></figcaption><small class="loading">读取视频…</small></figure>
+<figure><canvas id="after" width="720" height="480"></canvas><figcaption id="fB"></figcaption><button id="hold" title="按住可在原位查看前帧，松开恢复当前帧">按住看前帧</button><small class="loading">读取视频…</small></figure>
+</div>
+<div class="caption"><span id="legend"></span><span id="px"></span></div>
+<div id="cams" aria-label="四个机位的当前帧，点选切换大图"></div>
+</section>
+<section class="timeline">
+<div class="row">
+<div class="transport"><button id="prev" aria-label="上一帧" title="上一帧（←）"><svg viewBox="0 0 20 20"><path d="M13 4L7 10L13 16"/></svg></button>
+<label title="输入 0 到 359 的帧号">F<input type="number" id="number" min="0" max="359" step="1" aria-label="当前帧号"></label>
+<button id="next" aria-label="下一帧" title="下一帧（→）"><svg viewBox="0 0 20 20"><path d="M7 4L13 10L7 16"/></svg></button></div>
+<div class="seg"><button data-rule="raw" aria-pressed="true">总位移</button><button data-rule="rel">扣除掌部平移</button></div>
+<label class="threshold">≥ <select id="limit" aria-label="筛选位移，毫米"></select> mm</label>
+</div>
+<div class="strip">
+<canvas id="graph" aria-label="逐帧十个指尖中最大位移，按所选方式和阈值标记候选"></canvas>
+<input type="range" id="cursor" min="0" max="359" step="1" aria-label="浏览全部帧">
+</div>
+<div class="scale"><span>0 s</span><span>3</span><span>6</span><span>9</span><span>12 s</span></div>
+<p id="summary"></p>
+</section>
+<aside class="review">
+<div class="row">
+<h2 id="event">—</h2>
+<select id="finger" aria-label="复核指尖"></select>
+</div>
+<div class="reading"><strong id="distance"></strong><span>mm</span><label id="readingLabel"></label></div>
+<div id="breakdown"></div>
+<p class="question" id="hint"></p>
+<div class="tools">
+<div class="row"><button id="mark" aria-pressed="false">＋ 手动测点</button><a id="3d" href="../mirror/" target="_blank" rel="noopener">同帧三维 ↗</a></div>
+<div id="manual" hidden>
+<p>在至少两个机位的当前帧上点选同一指尖。点缩略图换机位，点右图改位置。看不清可跳过。</p>
+<div id="pointInfo"></div>
+<div class="row"><button id="undo">撤回本机点</button><button id="done">结束测点</button></div>
+</div>
+</div>
+<div class="verdict">
+<div class="row"><h2>本帧判读</h2><button id="clear" class="link">撤回判读</button></div>
+<div id="answers"><button data-decision="keep" aria-pressed="false">可保留</button><button data-decision="check" aria-pressed="false">需返查</button><button data-decision="unsure" aria-pressed="false">无法判断</button></div>
+<textarea rows="2" id="note" maxlength="400" aria-label="判读依据" placeholder="记下判断依据，例如哪个机位被瓶身遮挡"></textarea>
+<div class="row"><span id="saved" role="status"></span><button id="pending" class="primary">下一个待看 →</button></div>
+</div>
+</aside>
+</div>
+<section class="queue">
+<div class="row"><h2>复核队列 <span id="progress"></span></h2>
+<div class="seg"><button data-filter="all" aria-pressed="true">候选帧</button><button data-filter="todo">待判读</button><button data-filter="mine">我的记录</button></div>
+</div>
+<div id="items"></div>
+</section>
+<div class="tips">
+<span>试试对照</span><button data-jump="120:3">F120　左无名指</button><button data-jump="273:0">F273　左拇指</button><button data-jump="285:1">F285　左食指</button>
+<span class="end">← → 逐帧 · ↑ ↓ 切换候选</span>
+</div>
+<details><summary>筛选方法、测点原理与数据边界</summary>
+<div class="explain">
+<div><h3>大幅位移如何定义</h3>
+<p>四路 RGB 按源帧号对齐。取左右模板的拇指、食指、中指、无名指和小指尖，分别计算与上一帧三维坐标的欧氏距离。359 对相邻帧共 3,590 次比较。图中每个位置取十个指尖的最大值，任一指尖达到阈值就把后一帧列入队列。首帧无前帧，不计入筛选。</p>
+<p>掌心近似为手腕与四个掌指关节的均值（0、5、9、13、17 号）。先从指尖坐标减去同帧掌心，再求前后帧距离，可减弱整体平移的影响。手掌旋转、指节弯曲和估计噪声仍会造成变化。20 mm 与 15 mm 是试查起点，可以调整。</p></div>
+<div><h3>图上的标记来自哪里</h3>
+<p>把 HAND 关节坐标按 HO-Cap 内外参投回 640 × 480 图像。两帧使用完全相同的裁切区域。标记也会出现在遮挡物上，投影在画内无法证明指尖可见。首帧左右身份暂定，左右均按模型模板区分。</p>
+<p>手动测点模式下，先隐藏预测标记。对两个或更多标记的相机射线做最小二乘交会，再把交会估计投回各机。局部坐标折回原始像素。若所有射线对的夹角离 0° 或 180° 均不足约 5°，或交会点在任一相机后方，则不采用。读图误差、遮挡与标定偏差都会影响交会，即使重投影残差小也不代表准确。</p></div>
+<div><h3>判读和交付范围</h3>
+<p>判读针对当前帧，备注跟随帧号，手动测点额外区分左右手和指尖。切换筛选条件会保留所有记录。质检单 JSON 包含素材标识、筛选设置、候选、各帧位移、判读依据及测点。重载前校验版本并复算指标。草稿只存于此浏览器，请导出留存。</p>
+<p>片段参与过训练，展示的是离线结果。此页不修改原坐标，不提供接触标签、独立精度或机器人训练结论。</p></div>
+</div></details>
+</div>
+<footer>
+<span>HO-Cap　subject_8 / 20231024_180111　·　F000–359</span>
+<span><a href="https://irvlutd.github.io/HOCap/" target="_blank" rel="noopener">Jikai Wang 等 · HO-Cap ↗</a>　<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0 ↗</a>　<a href="../workbench.html#sources">来源与处理 ↗</a></span>
+</footer>
+</main>
+<div role="status" id="message" hidden></div>
+<script type="module" src="./inspect.mjs"></script>
+</body>
+</html>

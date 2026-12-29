@@ -1,0 +1,10 @@
+# Python 3.12. For a CPU build, first install torch from the PyTorch CPU index.
+torch==2.7.1
+gym-pusht==0.1.8
+gymnasium==1.4.0
+numpy==2.3.5
+zarr==2.18.7
+numcodecs==0.15.2
+pymunk==6.11.1
+shapely==2.2.0
+pygame==2.6.1
