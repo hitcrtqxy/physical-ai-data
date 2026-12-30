@@ -317,6 +317,8 @@ $('csv').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}))
  a.download='physical-ai-'+d.id+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
+const armTile=$('armTile')
+drawArm(armTile.getContext('2d'),armTile.width,armTile.height,{x:.95,y:.16,z:.46,grip:.67},[],.18,.28)
 const guides={
  mirror:['四机位与三维双手','金圈标出可能被瓶子挡住的指尖。换台相机，看同一帧能补回多少。','白瓶来自 HO-Cap 训练片段，双手为 HAND 离线预测，瓶体位姿由数据集提供。','mirror/angles.html'],
  tele:['同帧驱动机械臂','看同一只右手如何控制机械臂。播放录像，或选择触控、摄像头，亲自接管。','手掌位置和指间距经运动学映射控制虚拟机械臂。未模拟抓持力，未连接实机。','control/replay.html'],
@@ -394,7 +396,7 @@ function route(){
 for(const b of all('[data-lab]'))b.onclick=e=>{
  e.preventDefault()
  goLab(b.dataset.lab)
- if(b.dataset.lab==='fieldlab')$('grip').scrollIntoView()
+
 }
 $('inspect').onclick=e=>{
  e.preventDefault()
@@ -620,8 +622,37 @@ function totals(){
  $('bytask').innerHTML='<thead><tr><th>'+s.ms+' ms</th><th>示范</th><th>保持不变</th><th>只看当前</th><th>匀速外推</th><th>加入历史</th></tr></thead><tbody>'+Object.entries(memory.tasks).map(([k,r])=>'<tr><td>'+namesById[k]+'</td><td>'+r.episodes+'</td>'+keys.map(key=>'<td>'+F(r.metrics[ahead][key],5)+'</td>').join('')+'</tr>').join('')+'</tbody>'
  val('uncertain','与只看当前相比，加入历史后绝对误差的平均降幅为 '+F(s.gain,5)+'，95% 区间为 '+s.ci.map(x=>F(x,5)).join(' 至 ')+'。在每项任务内按完整轨迹配对重采样 10,000 次，反映这五项任务内的波动。')
 }
+// Inspect the displayed frame without seeking either recording or starting a new stream.
+const viewer=$('detailView'),still=$('still')
+let magnified=false
+function inspectStill(i){
+ const el=all('.instant')[i],v=el.querySelector('video')
+ if(v.readyState<2 || v.seeking || !v.videoWidth) return
+ pausePair()
+ still.width=v.videoWidth;still.height=v.videoHeight
+ still.getContext('2d').drawImage(v,0,0)
+ val('stillTime',el.querySelector('.timecap span').textContent)
+ pressed('still',String(i))
+ if(!viewer.open)viewer.showModal()
+}
+for(const b of all('[data-still]'))b.onclick=()=>inspectStill(+b.dataset.still)
+$('enlarged').onclick=e=>{
+ const r=e.currentTarget.getBoundingClientRect()
+ const x=e.detail?(e.clientX-r.left)/r.width:0.5,y=e.detail?(e.clientY-r.top)/r.height:0.5
+ magnified=!magnified
+ still.style.transformOrigin=100*x+'% '+100*y+'%'
+ still.style.transform=magnified?'scale(2.5)':''
+ e.currentTarget.classList.toggle('zoomed',magnified)
+}
+$('stillClose').onclick=()=>viewer.close()
+viewer.onclose=()=>{magnified=false;still.style.transform='';$('enlarged').classList.remove('zoomed')}
+viewer.onclick=e=>{
+ if(e.target!==viewer)return
+ const r=viewer.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)viewer.close()
+}
 function initPair(){
- pair.innerHTML=['A','B'].map((l,i)=>'<div class="instant"><div class="timecap"><b>'+l+'</b><span></span><a href="#viewer">看原记录 ↑</a></div><div class="frames"><div><video playsinline muted preload="metadata" aria-label="右夹爪时刻 '+l+'"></video><span class="pendingVid">正在定位画面…</span></div><div class="trendbox"><div class="openval"></div><canvas aria-label="实测开度随时间的变化"></canvas><div class="timeticks"><span>−0.4 s</span><span>现在</span><span>+0.4 s</span></div></div></div><div class="modelvals"></div><button class="chooseOne" data-answer="'+i+'">我选 '+l+'</button></div>').join('')
+ pair.innerHTML=['A','B'].map((l,i)=>'<div class="instant"><div class="timecap"><b>'+l+'</b><span></span><a href="#viewer">看原记录 ↑</a></div><div class="frames"><button type="button" class="bigFrame" aria-label="放大画面 '+l+'" aria-haspopup="dialog"><video playsinline muted preload="metadata" aria-label="右夹爪时刻 '+l+'"></video><span class="pendingVid">正在定位画面…</span><span class="zoomIcon" aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12"/></svg></span></button><div class="openval"></div><div class="trendbox"><canvas aria-label="实测开度随时间的变化"></canvas><div class="timeticks"><span>−0.4 s</span><span>现在</span><span>+0.4 s</span></div></div></div><div class="modelvals"></div></div>').join('')
  pair.insertAdjacentHTML('afterend','<div id="twinTime" hidden><button id="playTwin">慢放 ▷</button><input id="both" type="range" aria-label="同步查看两个片段" min="-20" max="0" step="1" value="0"><output id="whenPair"></output><button id="present">回到现在</button></div>')
  $('both').oninput=e=>{pausePair();move(+e.target.value)}
  $('playTwin').onclick=()=>{
@@ -635,7 +666,8 @@ function initPair(){
  }
  $('present').onclick=()=>{pausePair();move(0)}
  all('.instant').forEach((el,i)=>{
-  el.querySelector('button').onclick=()=>{choice=i;phase=2;showPair()}
+  el.querySelector('.bigFrame').onclick=()=>inspectStill(i)
+  all('[data-answer]')[i].onclick=()=>{choice=i;revealPair()}
   el.querySelector('a').onclick=e=>{
    pausePair()
    e.preventDefault()
@@ -688,7 +720,7 @@ function plotPair(){
     dot(end,r.truth[ahead],aqua,3.4)
    }
    line(x(20+offsetFrames),1,x(20+offsetFrames),h,'#e0f3ff69')
-  }else line(x(0),y(r.x),x(20),y(r.x),'#708c9b',1,[2,3])
+  }
   dot(20+offsetFrames,r.trace[20+offsetFrames],'#f3fbff')
  })
 }
@@ -715,11 +747,12 @@ function showPair(){
  if(!memory)return
  const done=phase===2,s=memory.horizons[ahead]/1000
  const best=Number(part(1).truth[ahead]>part(0).truth[ahead]),letter='AB'[best]
+ $('picks').hidden=done
  $('twinTime').hidden=phase===0
  $('both').max=done?horizon():0
  all('.instant').forEach((el,i)=>{
   const r=part(i)
-  el.querySelector('.chooseOne').hidden=done
+  el.querySelector('.trendbox').hidden=phase===0
   el.classList.toggle('rightanswer',done&&i===best)
   const vals=el.querySelector('.modelvals')
   vals.hidden=!done
@@ -733,6 +766,11 @@ function showPair(){
  pressed('timeout',s*1000)
  totals()
 }
+function revealPair(){
+ phase=2;showPair()
+ const result=$('decision')
+ if(result.getBoundingClientRect().bottom>innerHeight)result.scrollIntoView({block:'end'})
+}
 function changeChallenge(k){
  pad=k;$('challenge').value=k;phase=0;choice=-1;offsetFrames=0;flip=Math.random()<.5
  if(memory){if(loadedClips)setClips();showPair()}
@@ -743,8 +781,9 @@ get('memory/result.json').then(r=>{
  $('past').onclick=()=>{
   if(phase===2){const tasks=Object.keys(namesById);changeChallenge(tasks[(tasks.indexOf(pad)+1)%tasks.length]);$('memory').scrollIntoView();return}
   phase=phase?0:1;showPair()
+  if($('decision').getBoundingClientRect().bottom>innerHeight)$('decision').scrollIntoView({block:'end'})
  }
- $('reveal').onclick=()=>{if(phase===2){changeChallenge(pad);return}phase=2;showPair()}
+ $('reveal').onclick=()=>{if(phase===2){changeChallenge(pad);$('memory').scrollIntoView();return}revealPair()}
  $('failure').onclick=()=>{ahead=2;changeChallenge('battery');phase=2;showPair();$('memory').scrollIntoView()}
  for(const b of all('[data-timeout]'))b.onclick=()=>{ahead=r.horizons.indexOf(+b.dataset.timeout);choice=-1;showPair()}
  new ResizeObserver(plotPair).observe(pair)
