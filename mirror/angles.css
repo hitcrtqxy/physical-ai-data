@@ -1,0 +1,76 @@
+.choose,.pairing,.decode,#angles,#angles span,.decode i{display:flex;align-items:center}
+.choose{padding:16px 16px 0;gap:25px}
+#angles{gap:7px;flex:1 1 54%}
+#angles button{position:relative;font-size:14px;text-align:left;padding:9px 12px 12px;border:1px solid #2d454f;border-radius:8px;flex:1;background:#101e26;line-height:1.2;color:#c4d4de}
+#angles button:hover{background:#172c34}
+#angles button.paired{border-color:#71bde9}
+#angles button[aria-pressed=true]{border-color:#67d5bf;color:#bcffef;background:#193a39}
+#angles b{float:right;font:600 16px/1.05 var(--mono)}
+#angles span{gap:3px;clear:both;margin-top:10px}
+#angles i,.decode i:before{display:block;width:7px;height:7px;box-sizing:border-box;border-radius:50%;flex-shrink:0}
+#angles i:nth-child(6){margin-left:5px}
+.clear,.decode .clear:before{background:#d8e6e9}
+.block,.decode .block:before{border:1.5px solid #ffd06d}
+.out,.decode .out:before{background:#54636b;clip-path:inset(36% 0)}
+.added,#extraKey:before{background:#75ffde;box-shadow:0 0 6px #55cfbf98}
+.pairing{gap:12px;justify-content:space-between;flex:1 1 40%;font-size:15px}
+#which,#gain{display:block}
+#gain,#count{font-size:13px;color:#a2bac8;font-variant-numeric:tabular-nums}
+#supplement{padding:9px 14px;border-radius:6px;color:#0b2726;background:var(--mint);font-size:14px;font-weight:600}
+#supplement:hover{background:#b9f7ec}
+.decode{padding:10px 0 11px;gap:18px;font-size:12px;color:var(--dim);margin:0 16px;border-bottom:1px solid #213441}
+.decode strong{font-weight:500;color:#cadce3}
+.decode i{background:none;clip-path:none;border:none;font-style:normal;gap:5px}
+.decode i:before{content:"";width:9px;height:9px}
+.boundary{font-size:13px;color:#b2c7d0;margin:10px 0 0}
+.notes{margin-top:3px}
+@media(max-width:1100px){
+ .choose{gap:14px}
+ #angles{gap:5px}
+ #angles button{padding:9px 8px 10px}
+ #angles i{width:6px;height:6px}
+ #supplement{padding:9px 12px}
+}
+@media(max-width:900px){
+ .choose{flex-wrap:wrap;gap:12px;padding:12px 10px 0}
+ #angles,.pairing{flex-basis:100%}
+ #angles span{justify-content:space-between}
+ #angles i{width:7px;height:7px}
+ .decode{margin:0 10px;gap:12px}
+ #count{font-size:12px}
+}
+@media(max-width:565px){
+ #angles button{font-size:12px;padding:8px 6px 10px}
+ #angles b{font-size:14px}
+ #angles span{gap:1px}
+ #angles i{height:clamp(3px,1.15vw,6px);width:clamp(3px,1.15vw,6px)}
+ #angles i:nth-child(6){margin-left:3px}
+ #angles .block{border-width:1px}
+ .decode{font-size:11px;gap:8px;padding:7px 0}
+ .decode span{display:none}
+ .pairing{font-size:14px}
+ #gain,#supplement{font-size:12px}
+ .boundary{font-size:12px}
+}
+@media(max-width:370px){
+ .choose{padding:9px 7px 0}
+ #angles button{padding:8px 4px}
+ #angles{gap:4px}
+ .decode{gap:6px;flex-wrap:wrap}
+ .decode i{gap:3px}
+ #angles span{gap:0}
+ .pairing{gap:4px}
+ #supplement{padding:9px 7px}
+}
+@media(max-width:359px){
+ .transport button{width:25px}
+ #play{width:33px;margin-right:2px}
+ .transport output{margin-left:3px;font-size:12px}
+ .transport small{font-size:10px;margin-left:3px}
+ #speed{padding:5px 1px}
+}
+@media(max-width:299px){
+ .transport small{display:none}
+ .key{gap:4px}
+ .key span:before{margin-right:2px}
+}

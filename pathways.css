@@ -1,0 +1,147 @@
+:root{--edge:#29404b;--lilac:#bbacf8}
+.block{padding-block:clamp(52px,5vw,76px)}
+.hero .lead{padding-block:15px 30px}
+.leadcopy p{max-width:25em}
+.leadcopy .jumps a{margin-top:14px;font-size:14px}
+.entries strong{color:#e0eeef}
+.entries a:hover strong,.entries a:hover span,.pathlink a,.timecap a,.readstudy strong,.origins a{color:var(--a)}
+#training,#handsPlay{border-top:0;margin:0;padding:0}
+#training{border-block:1px solid var(--line)}
+#policy{border-bottom:0}
+#handsPlay h2{font-size:clamp(30px,2.85vw,44px)}
+#notes{padding-top:clamp(50px,6vw,94px)}
+#mount iframe{display:block}
+.toward{display:grid;grid-template-columns:.86fr 1.14fr;gap:6%;align-items:center;margin-bottom:36px}
+.toward h2{line-height:1.4}
+.toward p{line-height:1.9;max-width:38em}
+.toward p+p{margin-top:14px}
+#credit,.playmore,#method,#training details,#notes details{border-block:1px solid var(--line);padding-block:4px}
+#credit{margin-top:19px}
+#method,#notes details{margin-top:30px}
+#training details{margin-top:22px}
+.playmore{margin-top:16px}
+#notes details p,#method p,#training details p{max-width:74em;font-size:14px;line-height:1.9}
+#method table{width:100%}
+.origins{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px}
+.pathlink:not(:empty){font-size:14px;text-align:right;margin-top:12px}
+.modebar{display:flex;align-items:center;gap:26px;border-bottom:1px solid var(--line)}
+.modebar button{color:#afbec7;padding:0 1px 12px;font-weight:550;border-bottom:2px solid transparent}
+.modebar button[aria-pressed=true]{border-color:var(--a);color:var(--a)}
+.modebar button:hover{color:#fff}
+.smallprint{display:flex;justify-content:space-between;gap:7px}
+.smallprint a,.guide a{font-size:14px;color:var(--a)}
+.forcehead{margin:42px 0 10px}
+.forcehead h3,.readstudy h3{font-size:clamp(21px,2.05vw,32px);line-height:1.48;letter-spacing:-.025em}
+.forcehead em{font:inherit;color:var(--a)}
+#memory{margin-top:26px;background:linear-gradient(120deg,#12242f 0,#0b1820 62%);padding:clamp(14px,1.8vw,26px);border:1px solid var(--edge);border-radius:14px;scroll-margin-top:12px}
+.controls,.answer,.timecap,#decision,#twinTime,.simline,.simline>div,.rank{display:flex;align-items:center;gap:12px}
+.controls,.simline,.timecap,#decision{justify-content:space-between;flex-wrap:wrap}
+#memory select,.simline select{color:#e5eeef;border:1px solid #39545f;background:#101e28;border-radius:6px;padding:8px 12px;font-size:15px}
+#twins{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,1.6vw,24px);margin-block:18px}
+.instant{min-width:0;background:#0a141c;border:1px solid #304654;border-radius:10px;padding:clamp(12px,1.2vw,18px)}
+.instant.rightanswer{border-color:#52c9b1;box-shadow:inset 0 0 32px #40f9cb08}
+.timecap{color:#a5bac7;font:13px var(--mono);margin-bottom:14px;gap:11px}
+.timecap b{color:#e6fbfa;font-size:19px}
+.timecap span{margin-right:auto}
+.timecap a{font:13px/1.5 Arial,sans-serif}
+.frames{display:grid;grid-template-columns:1.2fr 1fr;gap:5%;align-items:center}
+.frames>div,.trendbox{min-width:0;position:relative}
+.frames video{width:100%;aspect-ratio:4/3;border-radius:5px;background:#060d13}
+.pendingVid{position:absolute;inset:0;display:grid;place-items:center;padding:7px;background:#0a141c;color:#bacbd5;font-size:12px}
+.openval,.timeticks,.modelvals{display:flex;align-items:baseline;justify-content:space-between;color:#a9bdca;font-size:13px}
+.timeticks{font:11px var(--mono);margin-top:5px}
+.openval b,.modelvals b{font:18px var(--mono);color:var(--ink)}
+.trendbox canvas{width:100%;height:clamp(76px,8vw,128px);margin-top:7px}
+.chooseOne,.answer button{font-size:14px;color:var(--a);background:#132c30;border:1px solid #33585b;border-radius:6px;min-height:39px;padding:6px 14px}
+.chooseOne{margin-top:15px;width:100%}
+.chooseOne:hover,.answer button:hover{background:#1c4141;border-color:var(--a)}
+.answer{gap:8px;flex-wrap:wrap}
+#reveal{background:var(--a);color:#091c21;font-weight:600}
+#reveal:hover{background:#a4fbe6}
+#decision p,.bars p{font-size:13px;margin-top:5px;line-height:1.6}
+#decision>div:first-child{flex:1;min-width:min(100%,280px)}
+.modelvals{color:#c5d3df;gap:6px;border-top:1px solid #283b45;margin-top:14px;padding:12px 0 0}
+.modelvals b{display:block;margin-top:3px}
+.modelvals>div:nth-child(1) b{color:var(--lilac)}
+.modelvals>div:nth-child(2) b{color:var(--b)}
+.modelvals>div:nth-child(3) b{color:var(--a)}
+#twinTime{padding:5px 0 15px;color:#c2cfdf;font:13px var(--mono)}
+#twinTime input{flex:1;min-width:60px;width:auto;accent-color:var(--a)}
+#twinTime output{width:7ch;text-align:center}
+#present{color:var(--a)}
+.readstudy,.simfind{display:grid;grid-template-columns: .92fr 1.08fr;align-items:center;gap:7%;margin:45px 0 20px}
+.readstudy h3{margin:11px 0 13px}
+.readstudy p,.simfind p{line-height:1.84;font-size:15px;max-width:36em}
+.readstudy button,.simfind button{margin-top:12px}
+.bars>span,.simfind small{font:14px/1.7 Arial,sans-serif;color:#b3c7d2}
+#ranking{margin:18px 0}
+#ranking>div{display:grid;grid-template-columns:5.2em 1fr 7ch;align-items:center;gap:12px;margin-top:13px;font-size:14px}
+#ranking b{font:15px var(--mono);text-align:right}
+#ranking i{background:linear-gradient(90deg,#8096a7 var(--value),#23323c var(--value));height:8px;border-radius:3px}
+#ranking>div:last-child{color:var(--a)}
+#ranking>div:last-child i{background:linear-gradient(90deg,var(--a) var(--value),#23323c var(--value))}
+.simbar{margin:24px 0 16px}
+#lesson{display:block;width:100%;border:1px solid var(--edge);border-radius:12px;background:#071418;height:clamp(385px,35vw,540px)}
+.simline{color:#a1b6be;font-size:13px;margin-top:13px;gap:8px}
+.simline select{font:13px var(--mono);padding:6px}
+.simline>div{gap:16px}
+.simfind{border-top:1px solid var(--line);padding-top:25px;margin-top:19px}
+#score{display:flex;gap:11%;margin-top:12px;font-size:14px;color:var(--shade)}
+#score b{display:block;font:500 clamp(35px,3.5vw,50px)/1.2 var(--mono);color:var(--b);letter-spacing:-.045em}
+#score>div+div b{color:var(--a)}
+#memScope{max-width:none}
+@media(max-width:1050px){
+ #handsPlay h2{font-size:29px}.frames{gap:4%}
+ .controls .seg button{padding:6px 12px}
+ .readstudy,.simfind{gap:4%}
+ #decision p,.bars p{font-size:12px}
+ .trendbox canvas{height:78px}
+}
+@media(max-width:890px){
+ #twins{grid-template-columns:1fr}.frames{grid-template-columns:1fr 1.3fr}
+ .readstudy,.simfind,.toward{grid-template-columns:1fr;gap:24px}
+ .readstudy h3 br,.toward h2 br{display:none}
+ .readstudy p,.simfind p,.toward p{max-width:none}
+ .trendbox canvas{height:clamp(72px,17vw,125px)}
+ .modelvals>div{display:flex;gap:12px;align-items:baseline}
+}
+@media(max-width:640px){
+ .hero .lead{padding:30px 0 24px}
+ .leadcopy .jumps a{font-size:12px}
+ .entries a span{font-size:11.5px}
+ .entries a strong{font-size:14px}
+ #handsPlay h2{font-size:clamp(21px,6vw,28px)}
+ .modebar{gap:0;justify-content:space-between}
+ .modebar button{font-size:13px;padding:0 1px 9px}
+ .guide{display:grid;gap:5px;margin:14px 0}.guide a,.smallprint a,.origins a{font-size:13px}
+ .guide p,#notes p,#method p,#training p,.readstudy p,.intro{font-size:14px}
+ .forcehead{margin-top:30px}.forcehead h3{font-size:20px}
+ .controls,.simbar{gap:9px}.controls .seg button{font-size:13px;padding:6px 8px}
+ .simbar .seg:last-child{width:100%}.simbar .seg:last-child button{flex:1;padding:6px 3px;font-size:12px}
+ #memory{margin-inline:-2%;padding:10px}.timecap{margin-bottom:6px}
+ .instant{padding:9px}#twins{margin:11px 0;gap:9px}.chooseOne{margin-top:8px;min-height:36px}
+ .modelvals{margin-top:9px;padding-top:6px}.modelvals>div{display:block}
+ .frames{grid-template-columns:1fr 1fr}.timeticks{font-size:10px}
+ .openval,.timecap,.modelvals{font-size:12px}.openval b,.modelvals b{font-size:16px}
+ #decision{padding:5px 2px;gap:8px}#decision strong{font-size:14px}
+ .answer button{font-size:13px;padding:6px 9px}
+ #lesson{height:560px}.simline>div{width:100%;justify-content:space-between}
+ .simfind{gap:16px}.readstudy{margin-top:28px}
+ .intro{line-height:1.8}
+ #memory select{font-size:14px;padding:7px}
+}
+@media(max-width:390px){
+ .controls .seg button{font-size:12px;padding:5px}
+ .entries a span{font-size:11px}.entries a strong{font-size:13px}
+ .modebar button{font-size:12px}
+ #twinTime{gap:6px;font-size:11px}
+ #training .heading h2{font-size:22px}
+}
+.auditRun{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 0 6px;border-top:1px solid var(--line)}
+.auditRun p{font-size:14px;margin-top:6px}
+.auditRun button{white-space:nowrap}
+#playTwin{font:14px Arial,sans-serif;color:var(--a);white-space:nowrap;min-height:33px}
+#twinTime input{height:30px}
+#twinTime button{padding:4px 0}
+#training details p,#policy .intro,.leadcopy p,.toward p{text-wrap:pretty}
+@media(max-width:810px){.auditRun{display:grid;gap:9px}.auditRun button{justify-self:start}}
